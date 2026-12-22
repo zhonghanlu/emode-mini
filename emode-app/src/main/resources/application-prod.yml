@@ -155,9 +155,9 @@ mybatis-plus:
 
 #   文件存储
 minio:
-  accessKey: qzbm_minio
-  secretKey: qzbm_minio_123.
-  endPoint: http://172.24.214.60:9000
+  accessKey: #占位
+  secretKey: #占位
+  endPoint: #占位
   defaultBucketName: e-mode-bucket
   appStaticBucketName: e-mode-app-static
 
@@ -261,24 +261,24 @@ qzbm-ai:
   deepseek:
     url: https://api.deepseek.com/chat/completions
     # QZBM_AI_CHAT
-    apiKey: sk-6ea56bb4259549f5b02ac0d7e623e9fc
+    apiKey: #占位
 
 # go-judge 远程服务
 go-judge:
-  url: http://172.24.214.60:5050
+  url: #占位
 
 # 微信相关信息
 wx:
-  app-id: wxf669f04dc4f5c906
-  mch-id: 1706596063
-  secret: 4fb130cb15dba42aa2cb56e633f65c08
-  gzh_app_id: wx31f4cbed5723766c
-  gzh_app_secret: 18b33a6ce78f0daa070773ff930c55d3
-  serial-no: 64EEFFC136F264FEFD8EAC1F4118D4210BF2A275
-  api-v3: 121319ZHLWSLQZBMZHLWSLQZBMZHLWSL
-  public-key-path: /usr/local/wx_cert/pub_key.pem
-  private-key-path: /usr/local/wx_cert/apiclient_key.pem
-  notify-url: https://www.qzbm-online.com/wx-pay-notify/
+  app-id: #占位
+  mch-id: #占位
+  secret: #占位
+  gzh_app_id: #占位
+  gzh_app_secret: #占位
+  serial-no: #占位
+  api-v3: #占位
+  public-key-path: #占位
+  private-key-path: #占位
+  notify-url: #占位
 
 # sms消息配置
 sms:
