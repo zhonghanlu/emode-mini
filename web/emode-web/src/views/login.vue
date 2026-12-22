@@ -6,7 +6,7 @@
       :rules="loginRules"
       class="login-form"
     >
-      <h3 class="title">启智编梦管理系统</h3>
+      <h3 class="title">emode-framework 后台管理系统</h3>
       <a-form-item name="username">
         <a-input
           v-model:value="loginForm.username"

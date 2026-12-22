@@ -30,22 +30,40 @@ axiosInstance.interceptors.request.use(
     }
     const token = getToken()
     if (token) {
-      config.headers.Authorization = `Bearer ${token}` // 让每个请求携带自定义token 请根据实际情况自行修改
+      config.headers.Authorization = `Bearer ${token}` // 让每个请求携带自定义token
     }
 
     return config
   },
   (error) => {
-    console.log(error)
-    Promise.reject(error)
+    return Promise.reject(error)
   }
 )
+
+const showReloginModal = () => {
+  if (isRelogin.show) {
+    return
+  }
+  isRelogin.show = true
+  Modal.error({
+    content: '登录状态已过期，您可以继续留在该页面，或者重新登录',
+    title: '系统提示',
+    okText: '重新登录',
+    cancelText: '取消',
+    onOk() {
+      isRelogin.show = false
+      removeToken()
+      window.location.href = '/login'
+    },
+    onCancel() {
+      isRelogin.show = false
+    },
+  })
+}
 
 // 响应拦截器
 axiosInstance.interceptors.response.use(
   (res) => {
-    console.log('axiosInstance.interceptors.response')
-    console.log(res)
     // 未设置状态码则默认成功状态
     const code = res.data.code
     // 获取错误信息
@@ -58,29 +76,12 @@ axiosInstance.interceptors.response.use(
       return res.data
     }
     if (code === 401 || code === 403) {
-      // message.error(msg)
-      if (!isRelogin.show) {
-        isRelogin.show = true
-        Modal.error({
-          content: '登录状态已过期，您可以继续留在该页面，或者重新登录',
-          title: '系统提示',
-          okText: '重新登录',
-          cancelText: '取消',
-          onOk() {
-            removeToken()
-            window.location.href = '/index'
-          },
-        })
-      }
+      showReloginModal()
       return Promise.reject(
         new Error('无效的会话，或者会话已过期，请重新登录。')
       )
     }
-    if (code === 500) {
-      messageError(msg, 5 * 1000)
-      return Promise.reject(res.data)
-    }
-    if (code === 601) {
+    if (code === 500 || code === 601) {
       messageError(msg, 5 * 1000)
       return Promise.reject(res.data)
     }
@@ -91,8 +92,7 @@ axiosInstance.interceptors.response.use(
     return res
   },
   (error) => {
-    console.log(`err: ${error}`)
-    let { message: errorMessage } = error
+    let errorMessage = error?.message || '请求失败'
     if (errorMessage === 'Network Error') {
       errorMessage = '后端接口连接异常'
     } else if (errorMessage.includes('timeout')) {
@@ -104,8 +104,6 @@ axiosInstance.interceptors.response.use(
     return Promise.reject(error)
   }
 )
-
-// export default service
 
 export const requestPost = <T, R, S = AxiosRequestConfigWidthCustom, U = any>(
   url: string,

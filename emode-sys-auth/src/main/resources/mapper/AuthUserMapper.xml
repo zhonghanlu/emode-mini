@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.mini.auth.mapper.AuthUserMapper">
+<mapper namespace="com.emode.auth.mapper.AuthUserMapper">
 
-    <resultMap id="rolePermissionMap" type="com.mini.auth.model.dto.AuthUserDetailDTO">
+    <resultMap id="rolePermissionMap" type="com.emode.auth.model.dto.AuthUserDetailDTO">
         <id column="id" property="id"/>
         <result column="username" property="username"/>
         <result column="nickname" property="nickname"/>
@@ -13,13 +13,13 @@
         <result column="user_type" property="userType"/>
         <result column="sex" property="sex"/>
 
-        <collection property="authRoleDTOList" ofType="com.mini.auth.model.dto.AuthRoleDTO">
+        <collection property="authRoleDTOList" ofType="com.emode.auth.model.dto.AuthRoleDTO">
             <id column="roleId" property="id"/>
             <result column="role_name" property="roleName"/>
             <result column="role_code" property="roleCode"/>
         </collection>
 
-        <collection property="authPermissionDTOList" ofType="com.mini.auth.model.dto.AuthPermissionDTO">
+        <collection property="authPermissionDTOList" ofType="com.emode.auth.model.dto.AuthPermissionDTO">
             <id column="permissionId" property="id"/>
             <result column="parent_id" property="parentId"/>
             <result column="menu_name" property="menuName"/>
@@ -51,7 +51,7 @@
         </foreach>
     </insert>
 
-    <select id="selectPage" resultType="com.mini.auth.model.dto.AuthUserDTO">
+    <select id="selectPage" resultType="com.emode.auth.model.dto.AuthUserDTO">
         SELECT
         au.id,
         sf.id AS avatarId,
@@ -151,7 +151,7 @@
         ORDER BY ap.sort
     </select>
 
-    <select id="getUserById" resultType="com.mini.auth.model.dto.AuthUserDetailDTO">
+    <select id="getUserById" resultType="com.emode.auth.model.dto.AuthUserDetailDTO">
         SELECT au.id,
                au.username,
                au.nickname,

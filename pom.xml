@@ -3,12 +3,12 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.mini</groupId>
-    <artifactId>emode-mini</artifactId>
-    <version>1.6-SNAPSHOT</version>
+    <groupId>com.emode</groupId>
+    <artifactId>emode-framework</artifactId>
+    <version>2.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <description>父工程</description>
+    <description>emode-framework 前后端框架父工程</description>
     <modules>
         <module>emode-app</module>
         <module>emode-common</module>
@@ -17,16 +17,18 @@
         <module>emode-sys-auth</module>
         <module>emode-sys-file</module>
         <module>emode-sys-base</module>
-        <!-- 业务层 -->
-        <module>emode-business-pojo</module>
-        <module>emode-business-manager</module>
-        <module>emode-business-mini</module>
-        <module>emode-business-oj</module>
-        <module>emode-business-pc</module>
+        <!-- 功能插件 -->
+        <module>emode-plugin-wx</module>
+        <module>emode-plugin-sms</module>
+        <module>emode-plugin-minio</module>
+        <module>emode-plugin-ai</module>
+        <module>emode-plugin-judge</module>
+        <!-- CRUD 模板示例 -->
+        <module>emode-example</module>
     </modules>
 
     <properties>
-        <emode.version>1.6-SNAPSHOT</emode.version>
+        <emode.version>2.0-SNAPSHOT</emode.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <springboot.version>2.7.18</springboot.version>
@@ -58,6 +60,7 @@
         <ip2region.version>2.6.4</ip2region.version>
         <netty.version>4.1.97.Final</netty.version>
         <dysmsapi.version>4.1.2</dysmsapi.version>
+        <hutool.version>5.8.12</hutool.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -292,76 +295,91 @@
 
             <!-- 项目依赖管理 -->
             <dependency>
-                <groupId>com.mini</groupId>
+                <groupId>com.emode</groupId>
                 <artifactId>emode-app</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
+                <groupId>com.emode</groupId>
                 <artifactId>emode-common</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
+                <groupId>com.emode</groupId>
                 <artifactId>emode-biz</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
+                <groupId>com.emode</groupId>
                 <artifactId>emode-core</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
+                <groupId>com.emode</groupId>
                 <artifactId>emode-sys-auth</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
+                <groupId>com.emode</groupId>
                 <artifactId>emode-sys-file</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
+                <groupId>com.emode</groupId>
                 <artifactId>emode-sys-base</artifactId>
                 <version>${emode.version}</version>
             </dependency>
-            <!-- 业务层 -->
+            <!-- 功能插件 -->
             <dependency>
-                <groupId>com.mini</groupId>
-                <artifactId>emode-business-pojo</artifactId>
+                <groupId>com.emode</groupId>
+                <artifactId>emode-plugin-wx</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
-                <artifactId>emode-business-manager</artifactId>
+                <groupId>com.emode</groupId>
+                <artifactId>emode-plugin-sms</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
-                <artifactId>emode-business-mini</artifactId>
+                <groupId>com.emode</groupId>
+                <artifactId>emode-plugin-minio</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
-                <artifactId>emode-business-oj</artifactId>
+                <groupId>com.emode</groupId>
+                <artifactId>emode-plugin-ai</artifactId>
                 <version>${emode.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>com.mini</groupId>
-                <artifactId>emode-business-pc</artifactId>
+                <groupId>com.emode</groupId>
+                <artifactId>emode-plugin-judge</artifactId>
                 <version>${emode.version}</version>
             </dependency>
+
+            <!-- CRUD 模板示例 -->
+            <dependency>
+                <groupId>com.emode</groupId>
+                <artifactId>emode-example</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+            <!-- hutool 工具包 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+
+            <!-- 短信服务 -->
         </dependencies>
     </dependencyManagement>
 

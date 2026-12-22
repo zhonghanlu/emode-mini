@@ -47,15 +47,13 @@ spring:
   # redis 配置
   redis:
     # 地址
-    host: 127.0.0.1
-    #    host: 8.153.97.212
+    host: ${REDIS_HOST:127.0.0.1}
     # 端口，默认为6379
-    port: 6379
+    port: ${REDIS_PORT:6379}
     # 数据库索引
-    database: 0
-    #    password: qzbm123456
-    # 密码
-    #    password: Aa123456
+    database: ${REDIS_DATABASE:0}
+    # 密码（无密码留空）
+    password: ${REDIS_PASSWORD:}
     # 连接超时时间
     timeout: 10s
     lettuce:
@@ -114,7 +112,7 @@ lock4j:
 # MyBatisPlus配置 不允许修改
 mybatis-plus:
   # 搜索指定包别名
-  typeAliasesPackage: com.mini.**
+  typeAliasesPackage: com.emode.**
   # 配置mapper的扫描，找到所有的mapper.xml映射文件
   mapperLocations: classpath*:mapper/*Mapper.xml
   # 启动时是否检查 MyBatis XML 文件的存在，默认不检查
@@ -123,45 +121,33 @@ mybatis-plus:
     # 自动驼峰命名规则（camel case）映射
     mapUnderscoreToCamelCase: true
     # MyBatis 自动映射策略
-    # NONE：不启用 PARTIAL：只对非嵌套 resultMap 自动映射 FULL：对所有 resultMap 自动映射
     autoMappingBehavior: FULL
-    # MyBatis 自动映射时未知列或未知属性处理策
-    # NONE：不做处理 WARNING：打印相关警告 FAILING：抛出异常和详细信息
+    # MyBatis 自动映射时未知列或未知属性处理策略
     autoMappingUnknownColumnBehavior: NONE
-    # 更详细的日志输出 会有性能损耗 org.apache.ibatis.logging.stdout.StdOutImpl
-    # 关闭日志记录 (可单纯使用 p6spy 分析) org.apache.ibatis.logging.nologging.NoLoggingImpl
-    # 默认日志输出 org.apache.ibatis.logging.slf4j.Slf4jImpl
+    # 日志输出
     logImpl: org.apache.ibatis.logging.stdout.StdOutImpl
   global-config:
     # 是否打印 Logo banner
     banner: true
     dbConfig:
       # 主键类型
-      # AUTO 自增 NONE 空 INPUT 用户输入 ASSIGN_ID 雪花 ASSIGN_UUID 唯一 UUID
       idType: AUTO
       # 表名是否使用驼峰转下划线命名,只对表名生效
       tableUnderline: true
       # 大写命名,对表名和字段名均生效
       capitalMode: false
-      # 逻辑已删除值 手动控制
-      #      logicDeleteValue: -1
-      # 逻辑未删除值
-      #      logicNotDeleteValue: 1
-      # 字段验证策略之 insert,在 insert 的时候的字段验证策略
-      # IGNORED 忽略 NOT_NULL 非NULL NOT_EMPTY 非空 DEFAULT 默认 NEVER 不加入 SQL
+      # 字段验证策略之 insert
       insertStrategy: NOT_NULL
-      # 字段验证策略之 update,在 update 的时候的字段验证策略
       updateStrategy: NOT_NULL
-      # 字段验证策略之 select,在 select 的时候的字段验证策略既 wrapper 根据内部 entity 生成的 where 条件
       where-strategy: NOT_NULL
 
-#   文件存储
+# 文件存储（MinIO 插件）
 minio:
-  accessKey: qzbm_minio
-  secretKey: qzbm_minio_123.
-  endPoint: #占位
-  defaultBucketName: e-mode-bucket
-  appStaticBucketName: e-mode-app-static
+  accessKey: ${MINIO_ACCESS_KEY:minioadmin}
+  secretKey: ${MINIO_SECRET_KEY:minioadmin}
+  endPoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+  defaultBucketName: ${MINIO_BUCKET:e-mode-bucket}
+  appStaticBucketName: ${MINIO_STATIC_BUCKET:e-mode-app-static}
 
 # Sa-Token配置
 sa-token:
@@ -171,9 +157,9 @@ sa-token:
   timeout: 86400
   # token临时有效期 (指定时间无操作就过期) 单位: 秒  4个小时
   active-timeout: 14400
-  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
+  # 是否允许同一账号并发登录
   is-concurrent: false
-  # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  # 在多人登录同一账号时，是否共用一个token
   is-share: false
   # 是否尝试从请求体里读取token
   is-read-body: false
@@ -182,13 +168,14 @@ sa-token:
   # token前缀
   token-prefix: "Bearer"
   # jwt秘钥
-  jwt-secret-key: abcdefghijklmnopqrstuvwxyz
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET:abcdefghijklmnopqrstuvwxyz}
   # 是否输出操作日志
   is-log: false
 
-# 自定义 token续期 秒
+# 自定义 token续期 秒（多端保留）
 token-renew:
   pc: 7200
+  manager: 7200
   mini: 86400
 
 
@@ -196,26 +183,14 @@ token-renew:
 security:
   # 排除路径
   excludes:
-    - /app/course/wx-pay-notify
     # 验证码
     - /sys-captcha/captcha-image
     - /sys-auth/captcha-enable
     # 登录接口
     - /sys-auth/login
     - /sys-auth/register
-    # 小程序登录
-    - /wx/code-phoneNumber
-    - /wx/code-session
-    - /wx/login
-    # 小程序需要放行接口
-    - /app/home/poster
-    - /app/course/poster
-    - /app/home/notice
-    - /app/course/page
-    - /app/course/detail/{productId}
-    - /app/home/tech-map
+    # 放行的文件上传
     - /sys-file/upload-single-mf-business-out
-    - /app/home/up-window-poster
     # knife4j接口文档
     - /favicon.ico
     - /error
@@ -243,9 +218,8 @@ captcha:
 # 日志配置
 logging:
   level:
-    com.mini: info
+    com.emode: info
     org.springframework: warn
-    com.mini.core.config.PaymentAppender: info
   config: classpath:logback.xml
 
 # 防止XSS攻击
@@ -257,53 +231,53 @@ xss:
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
 
-# ai对话配置 deepseek
-qzbm-ai:
-  deepseek:
-    url: https://api.deepseek.com/chat/completions
-    # QZBM_AI_CHAT
-    apiKey: #占位
+# 国密密钥配置（生产环境请通过环境变量覆盖）
+sm:
+  crypto:
+    public-key: ${SM_CRYPTO_PUBLIC_KEY:}
+    private-key: ${SM_CRYPTO_PRIVATE_KEY:}
+    sm4-key: ${SM_CRYPTO_SM4_KEY:}
+    sm4-iv: ${SM_CRYPTO_SM4_IV:}
 
-# go-judge 远程服务
+# AI 插件配置
+plugin:
+  ai:
+    deepseek:
+      url: ${DEEPSEEK_URL:https://api.deepseek.com/chat/completions}
+      api-key: ${DEEPSEEK_API_KEY:}
+      model: ${DEEPSEEK_MODEL:deepseek-chat}
+
+# go-judge 插件配置
 go-judge:
-  url: #占位 # 自由管理安全组
+  url: ${GO_JUDGE_URL:}
+  default-cpu-limit: 10000000000
+  default-memory-limit: 268435456
+  default-proc-limit: 50
 
-# 微信相关信息
+# 微信插件配置
 wx:
-  app-id: #占位
-  mch-id: #占位
-  secret: #占位
-  gzh_app_id: #占位
-  gzh_app_secret: #占位
-  serial-no: #占位
-  api-v3: #占位
-  public-key-path: #占位#占位
-  private-key-path: #占位
-  notify-url: #占位
+  app-id: ${WX_APP_ID:}
+  mch-id: ${WX_MCH_ID:}
+  secret: ${WX_SECRET:}
+  gzh_app_id: ${WX_GZH_APP_ID:}
+  gzh_app_secret: ${WX_GZH_APP_SECRET:}
+  serial-no: ${WX_SERIAL_NO:}
+  api-v3: ${WX_API_V3:}
+  public-key-path: ${WX_PUBLIC_KEY_PATH:}
+  private-key-path: ${WX_PRIVATE_KEY_PATH:}
+  notify-url: ${WX_NOTIFY_URL:}
 
-# sms消息配置
+# 短信插件配置
 sms:
-  enabled: false
-  sign-name: 启智编梦
-  access-key-id: #占位
-  access-key-secret: #占位
-  template-code-buy: SMS_491495367
-  template-code-consume: SMS_491420401
-  template-code-verify: SMS_491395365
-  template-code-warning: SMS_491480344
-  template-code-refund: SMS_492435212
-
-# 默认头像
-avatarDefault:
-  default-avatars:
-    - 1721949761830944
-    - 1721949755539488
-    - 1721949749248032
-    - 1721949740859424
-    - 1721949734567968
-    - 1721949728276512
-    - 1721949719887904
-    - 1721949709402144
+  enabled: ${SMS_ENABLED:false}
+  sign-name: ${SMS_SIGN_NAME:emode}
+  access-key-id: ${SMS_ACCESS_KEY_ID:}
+  access-key-secret: ${SMS_ACCESS_KEY_SECRET:}
+  template-code-buy: ${SMS_TEMPLATE_BUY:}
+  template-code-consume: ${SMS_TEMPLATE_CONSUME:}
+  template-code-verify: ${SMS_TEMPLATE_VERIFY:}
+  template-code-warning: ${SMS_TEMPLATE_WARNING:}
+  template-code-refund: ${SMS_TEMPLATE_REFUND:}
 
 # spring-doc-openapi项目配置
 spring-doc:
@@ -314,54 +288,18 @@ spring-doc:
   api-docs:
     path: /v3/api-docs
   group-configs:
-    - group: 'pc管理端-系统功能'
+    - group: '系统功能'
       paths-to-match: '/**'
       packages-to-scan:
-        - com.mini.web.controller.sys
-    - group: 'pc管理端-机构管理'
+        - com.emode.web.controller.sys
+    - group: 'CRUD模板示例'
       paths-to-match: '/**'
       packages-to-scan:
-        - com.mini.web.controller.manager.org
-    - group: 'pc管理端-课程管理'
+        - com.emode.web.controller.example
+    - group: '插件能力'
       paths-to-match: '/**'
       packages-to-scan:
-        - com.mini.web.controller.manager.course
-    - group: 'pc管理端-售课核销管理'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.manager.sale
-    - group: 'pc管理端-家校一体管理'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.manager.edu
-    - group: 'pc管理端-运营管理'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.manager.operate
-    - group: 'pc管理端-首页'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.manager.home
-    - group: '启智编梦-AI'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.ai
-    - group: '小程序-微信登录'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.app.wx
-    - group: '小程序-接口'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.app.business
-    - group: '学生在线OJ后台管理'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.pc.back
-    - group: '学生在线OJ前台操作'
-      paths-to-match: '/**'
-      packages-to-scan:
-        - com.mini.web.controller.pc.web
+        - com.emode.plugin
 
 # knife4j configuration   http://127.0.0.1:18099/doc.html  OpenAPI3 语法
 knife4j:
@@ -371,5 +309,3 @@ knife4j:
     enable: false
     username: admin
     password: 123456
-
-# 新年快乐

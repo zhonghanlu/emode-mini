@@ -1,8 +1,8 @@
 {
-  "name": "qzbm-manager-web",
+  "name": "emode-framework-web",
   "version": "1.0.0",
-  "description": "启智编梦管理系统",
-  "author": "启智编梦",
+  "description": "emode-framework 后台管理前端",
+  "author": "emode",
   "type": "module",
   "scripts": {
     "dev": "vite",

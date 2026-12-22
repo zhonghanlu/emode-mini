@@ -1,23 +1,13 @@
 import { defineStore } from 'pinia'
-// import auth from '@/plugins/auth'
-// import router, { constantRoutes, dynamicRoutes } from '@/router'
 import { constantRoutes, dynamicRoutes } from '@/router'
-// import { getRouters } from '@/api/menu'
-// import Layout from '@/layout/index'
-// import ParentView from '@/components/ParentView'
-// import InnerLink from '@/layout/components/InnerLink'
 import { PermissionState } from './permission.d'
 import { getUserDetailMenuApi } from '@/api/login/login'
-// import { MenuInfo, MenuTypeEnum } from '@/api/login/login.d'
 import { MenuInfo } from '@/api/login/login.d'
 
-// 匹配views里面所有的.vue文件
+// 匹配 views 里面所有的 .vue 文件
 const modules = import.meta.glob('./../../views/**/*.vue')
 
-console.log('modules')
-console.log(modules)
-
-export const loadView = (view) => {
+export const loadView = (view: string) => {
   let res
   Object.keys(modules).forEach((path) => {
     const dir = path.split('views/')[1].split('.vue')[0]
@@ -28,18 +18,14 @@ export const loadView = (view) => {
   return res
 }
 
-const filterMenu = (menus: MenuInfo[]) => {
-  const filte人Menus = menus.filter(
+const filterMenu = (menus: MenuInfo[]): MenuInfo[] => {
+  const filteredMenus = menus.filter(
     (item) => item.menuType === 'Directory' || item.menuType === 'Menu'
   )
-  return filte人Menus.map((item) => {
-    const menu = {
-      ...item,
-      children: filterMenu(item.children || []),
-    }
-
-    return menu
-  })
+  return filteredMenus.map((item) => ({
+    ...item,
+    children: filterMenu(item.children || []),
+  }))
 }
 
 const filterRoute = (routes: any[], menus: MenuInfo[]) => {
@@ -70,17 +56,13 @@ const filterRoute = (routes: any[], menus: MenuInfo[]) => {
   return permissionRoutes
 }
 
-const flattenMenu = (menus: MenuInfo[]) => {
+const flattenMenu = (menus: MenuInfo[]): MenuInfo[] => {
   const flattenMenus: MenuInfo[] = []
   menus.forEach((item) => {
-    flattenMenus.push({
-      ...item,
-    })
+    flattenMenus.push({ ...item })
     if (item.children?.length) {
       flattenMenu(item.children).forEach((cItem) => {
-        flattenMenus.push({
-          ...cItem,
-        })
+        flattenMenus.push({ ...cItem })
       })
     }
   })
@@ -88,14 +70,10 @@ const flattenMenu = (menus: MenuInfo[]) => {
 }
 
 const filterTopbarRoute = (menus: MenuInfo[]) =>
-  menus.map((item) => {
-    const menu = {
-      ...item,
-      children: [],
-    }
-
-    return menu
-  })
+  menus.map((item) => ({
+    ...item,
+    children: [],
+  }))
 
 const usePermissionStore = defineStore('permission', {
   state: () => {
@@ -131,20 +109,8 @@ const usePermissionStore = defineStore('permission', {
       this.flattenMenus = routes
     },
     async generateRoutes() {
-      await getUserDetailMenuApi()
       const { data: res } = await getUserDetailMenuApi()
       const { data } = res
-      // data.unshift({
-      //   id: -1,
-      //   parentId: 0,
-      //   children: [],
-      //   menuName: '首页',
-      //   menuUrl: '/index',
-      //   permissions: [],
-      //   menuType: MenuTypeEnum.Menu,
-      //   icon: '',
-      //   sort: 0,
-      // })
       const permissionMenus = filterMenu(data as MenuInfo[])
       const flattenMenus = flattenMenu(
         JSON.parse(JSON.stringify(permissionMenus))
@@ -155,13 +121,11 @@ const usePermissionStore = defineStore('permission', {
       this.setTopbarRoutes(topbarRoutes)
       this.setMenus(permissionMenus)
       this.setRoutes(permissionMenus)
-      // this.setSidebarRouters(permissionMenus)
       this.setSidebarRouters([])
 
       return permissionRoutes
     },
   },
-  // persist属性来启用持久化功能
   persist: true,
 })
 

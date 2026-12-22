@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.mini.auth.mapper.AuthRolePermissionMapper">
+<mapper namespace="com.emode.auth.mapper.AuthRolePermissionMapper">
     <insert id="batchInsert">
         INSERT INTO auth_role_permission (id,role_id, permission_id,del_flag)
         VALUES

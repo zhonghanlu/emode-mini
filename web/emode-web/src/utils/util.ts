@@ -2,7 +2,6 @@
  * 通用js方法封装处理
  */
 
-import { IntentionTimeEnum } from '@/utils/constants'
 import Decimal from 'decimal.js'
 
 /**
@@ -52,12 +51,6 @@ export const blobValidate = (data: { type: string }): boolean => {
   return data.type !== 'application/json'
 }
 /** 拆分意向时间 */
-export const handleIntentionCurTime = (
-  intention: IntentionTimeEnum
-): string[] => {
-  return intention.replace('y_', 'y-').split('-')
-}
-
 export const formatPrice = (num: number | string | null | undefined) => {
   if (!num) {
     return 0

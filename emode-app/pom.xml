@@ -3,9 +3,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.mini</groupId>
-        <artifactId>emode-mini</artifactId>
-        <version>1.6-SNAPSHOT</version>
+        <groupId>com.emode</groupId>
+        <artifactId>emode-framework</artifactId>
+        <version>2.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>emode-app</artifactId>
@@ -25,11 +25,41 @@
             <scope>test</scope>
         </dependency>
 
+        <dependency>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-biz</artifactId>
+        </dependency>
 
+        <!-- CRUD 模板示例 -->
+        <dependency>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-example</artifactId>
+        </dependency>
+
+        <!-- 功能插件：按需引入或注释即可关闭对应能力 -->
+        <dependency>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-plugin-wx</artifactId>
+        </dependency>
 
         <dependency>
-            <groupId>com.mini</groupId>
-            <artifactId>emode-biz</artifactId>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-plugin-sms</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-plugin-minio</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-plugin-ai</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-plugin-judge</artifactId>
         </dependency>
     </dependencies>
 
@@ -64,7 +94,7 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>2.5.15</version>
+                <version>${springboot.version}</version>
                 <executions>
                     <execution>
                         <goals>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.mini.auth.mapper.AuthRoleMapper">
+<mapper namespace="com.emode.auth.mapper.AuthRoleMapper">
 
-    <resultMap id="roleMap" type="com.mini.auth.model.dto.AuthRoleRelationDTO">
+    <resultMap id="roleMap" type="com.emode.auth.model.dto.AuthRoleRelationDTO">
         <id column="arID" property="id"/>
         <result column="role_name" property="roleName"/>
         <result column="role_code" property="roleCode"/>
-        <collection property="authPermissionDTOList" ofType="com.mini.auth.model.dto.AuthPermissionDTO">
+        <collection property="authPermissionDTOList" ofType="com.emode.auth.model.dto.AuthPermissionDTO">
             <id column="apID" property="id"/>
             <result column="parent_id" property="parentId"/>
             <result column="menu_name" property="menuName"/>
@@ -20,7 +20,7 @@
         </collection>
     </resultMap>
 
-    <select id="selectPage" resultType="com.mini.auth.model.dto.AuthRoleRelationDTO">
+    <select id="selectPage" resultType="com.emode.auth.model.dto.AuthRoleRelationDTO">
         SELECT ar.id,
         ar.role_name,
         ar.role_code
