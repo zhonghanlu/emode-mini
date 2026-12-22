@@ -33,6 +33,11 @@
             <artifactId>emode-sys-file</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-sys-gen</artifactId>
+        </dependency>
+
         <!-- CRUD 模板示例领域服务 -->
         <dependency>
             <groupId>com.emode</groupId>

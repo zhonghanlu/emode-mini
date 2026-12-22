@@ -30,6 +30,11 @@
             <artifactId>emode-biz</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.emode</groupId>
+            <artifactId>emode-sys-gen</artifactId>
+        </dependency>
+
         <!-- CRUD 模板示例 -->
         <dependency>
             <groupId>com.emode</groupId>

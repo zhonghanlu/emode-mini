@@ -143,6 +143,12 @@ export const dynamicRoutes = [
         name: 'NoticeIndex',
         meta: { title: '站内信', icon: 'MessageOutlined', affix: false },
       },
+      {
+        path: 'gen/index',
+        component: () => import('@/views/system/gen/index'),
+        name: 'GenIndex',
+        meta: { title: '代码生成', icon: 'CodeOutlined', affix: false },
+      },
     ],
   },
   {

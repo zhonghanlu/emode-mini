@@ -17,6 +17,7 @@
         <module>emode-sys-auth</module>
         <module>emode-sys-file</module>
         <module>emode-sys-base</module>
+        <module>emode-sys-gen</module>
         <!-- 功能插件 -->
         <module>emode-plugin-wx</module>
         <module>emode-plugin-sms</module>
@@ -61,6 +62,7 @@
         <netty.version>4.1.97.Final</netty.version>
         <dysmsapi.version>4.1.2</dysmsapi.version>
         <hutool.version>5.8.12</hutool.version>
+        <freemarker.version>2.3.31</freemarker.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -335,6 +337,12 @@
                 <artifactId>emode-sys-base</artifactId>
                 <version>${emode.version}</version>
             </dependency>
+
+            <dependency>
+                <groupId>com.emode</groupId>
+                <artifactId>emode-sys-gen</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
             <!-- 功能插件 -->
             <dependency>
                 <groupId>com.emode</groupId>
@@ -377,6 +385,13 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
+            </dependency>
+
+            <!-- 代码生成模板引擎 -->
+            <dependency>
+                <groupId>org.freemarker</groupId>
+                <artifactId>freemarker</artifactId>
+                <version>${freemarker.version}</version>
             </dependency>
 
             <!-- 短信服务 -->

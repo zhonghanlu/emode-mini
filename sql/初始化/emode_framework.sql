@@ -37,6 +37,7 @@ INSERT INTO `auth_permission` VALUES (126, 7, '参数配置', 'config', '/system
 INSERT INTO `auth_permission` VALUES (127, 7, '文件管理', 'file', '/system/file/index', 'system:file:list', 'Menu', 'upload', 5, 1);
 INSERT INTO `auth_permission` VALUES (128, 7, '日志管理', 'log', '', '', 'Menu', 'log', 6, 1);
 INSERT INTO `auth_permission` VALUES (129, 7, '站内信', 'notice', '/system/notice/index', 'system:notice:list', 'Menu', 'date', 7, 1);
+INSERT INTO `auth_permission` VALUES (130, 7, '代码生成', 'gen', '/system/gen/index', 'system:gen:list', 'Menu', 'code', 8, 1);
 INSERT INTO `auth_permission` VALUES (200, 128, '登录日志', 'login_log', '/system/login_log/index', 'system:login_log:list', 'Menu', '404', 1, 1);
 INSERT INTO `auth_permission` VALUES (201, 128, '操作日志', 'opt_log', '/system/opt_log/index', 'system:opt_log:list', 'Menu', 'bug', 2, 1);
 INSERT INTO `auth_permission` VALUES (1000, 123, '用户查询', NULL, NULL, 'system:user:query', 'Button', '#', 1, 1);
@@ -65,6 +66,8 @@ INSERT INTO `auth_permission` VALUES (1024, 201, '操作日志查看', NULL, NUL
 INSERT INTO `auth_permission` VALUES (1025, 129, '站内信查询', NULL, NULL, 'system:notice:query', 'Button', '#', 1, 1);
 INSERT INTO `auth_permission` VALUES (1026, 129, '站内信发送', NULL, NULL, 'system:notice:add', 'Button', '#', 2, 1);
 INSERT INTO `auth_permission` VALUES (1027, 129, '站内信查看', NULL, NULL, 'system:notice:detail', 'Button', '#', 3, 1);
+INSERT INTO `auth_permission` VALUES (1028, 130, '代码生成查询', NULL, NULL, 'system:gen:query', 'Button', '#', 1, 1);
+INSERT INTO `auth_permission` VALUES (1029, 130, '代码生成下载', NULL, NULL, 'system:gen:download', 'Button', '#', 2, 1);
 INSERT INTO `auth_permission` VALUES (8, 0, '模板示例', 'example', '', '', 'Directory', 'example', 8, 1);
 INSERT INTO `auth_permission` VALUES (132, 8, 'CRUD示例', 'demoItem', '/example/demoItem/index', 'example:demo:list', 'Menu', 'form', 1, 1);
 INSERT INTO `auth_permission` VALUES (1100, 132, '示例查询', NULL, NULL, 'example:demo:query', 'Button', '#', 1, 1);

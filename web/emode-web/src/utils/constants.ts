@@ -67,6 +67,11 @@ export enum PermissionKeysEnum {
   /** 站内信查看 */
   SYSTEM_NOTICE_DETAIL = 'system:notice:detail',
 
+  /** 代码生成查询 */
+  SYSTEM_GEN_QUERY = 'system:gen:query',
+  /** 代码生成下载 */
+  SYSTEM_GEN_DOWNLOAD = 'system:gen:download',
+
   /** CRUD 模板示例 */
   EXAMPLE_DEMO_ADD = 'example:demo:add',
   EXAMPLE_DEMO_EDIT = 'example:demo:edit',

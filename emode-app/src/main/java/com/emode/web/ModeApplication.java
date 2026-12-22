@@ -34,6 +34,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
                 "com.emode.auth.*",
                 "com.emode.base.*",
                 "com.emode.file.*",
+                "com.emode.gen.*",
                 "com.emode.plugin.*",
                 "com.emode.example.*",
                 "com.emode.*.service.impl",

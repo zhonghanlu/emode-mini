@@ -10,6 +10,7 @@
 - **统一响应与异常处理**：统一 `Restful<T>` 响应、业务异常、全局异常处理、参数校验
 - **框架能力 AOP**：操作日志（事件解耦）、请求日志、接口限流、防重复提交
 - **插件化架构**：微信、短信、MinIO、AI、go-judge 独立 Maven 模块，按需引入
+- **代码生成器**：读取数据库表结构，一键预览/下载符合项目分层的后端 CRUD 代码与前端页面
 - **CRUD 模板**：内置一套完整的“示例实体 + 领域服务 + Biz + Controller + 前端页面”，复制即可开发新业务
 - **现代化前端**：Vue 3 + TS + Pinia + vue-router + Ant Design Vue，内置表格分页、弹窗表单、文件上传等通用组件
 
@@ -41,6 +42,7 @@ emode-framework
 ├── emode-sys-auth             # 认证授权领域服务：用户、角色、权限及关联表
 ├── emode-sys-base             # 系统基础领域服务：参数配置、登录/操作日志、站内信
 ├── emode-sys-file             # 文件记录领域服务
+├── emode-sys-gen              # 代码生成领域服务：读取表元数据、Freemarker 模板渲染、zip 打包
 ├── emode-plugin-wx            # 微信插件：AccessToken、公众号/小程序消息、微信支付 v3
 ├── emode-plugin-sms           # 阿里云短信插件
 ├── emode-plugin-minio         # MinIO 对象存储插件
@@ -89,6 +91,7 @@ web/emode-web
 - 文件管理：文件上传、分页、下载、删除（MinIO 插件）
 - 日志管理：登录登出日志、用户操作日志分页查询
 - 站内信：发送、分页、详情、最新广播通知
+- 代码生成：数据库表列表、字段查看、生成配置预览、zip 下载
 - 个人中心：个人资料与密码修改
 
 ### 插件能力
@@ -244,6 +247,35 @@ emode-example/src/main/java/com/emode/example/demo/
 3. 如新建独立 Maven 模块，在 `emode-biz/pom.xml` 与 `emode-app/pom.xml` 引入，并确认 `ModeApplication` 的 `scanBasePackages` 与 `@MapperScan` 能覆盖对应包；
 4. 在数据库补充菜单/按钮权限数据，并在前端 `dynamicRoutes`、`views/`、`api/` 中新增对应页面与接口；
 5. 页面上使用 `v-hasPermi` 或 `PermissionKeysEnum` 控制按钮权限。
+
+## 代码生成器
+
+系统管理下内置「代码生成」页面（接口前缀 `/sys-gen`，权限标识 `system:gen:list/query/download`）：
+
+| 接口 | 说明 |
+| --- | --- |
+| `GET /sys-gen/table/page` | 分页查询当前数据库表信息 |
+| `GET /sys-gen/column/list?tableName=xxx` | 查询表字段信息 |
+| `POST /sys-gen/preview` | 按配置预览生成的全部文件内容 |
+| `POST /sys-gen/download` | 下载代码 zip 压缩包 |
+
+生成规则与项目现有分层保持一致：
+
+- 领域层（entity / mapper / mapperstruct / model / service）输出到配置的 `packageName` 下
+- 顶层 Biz 输出到 `com.emode.biz.<moduleName>`
+- Controller 输出到 `com.emode.web.controller.<moduleName>`
+- 前端输出 api（`.ts` / `.d.ts`）与列表页、新增编辑弹窗（`views/<module>/<business>/`）
+- 自动忽略 `del_flag`、`create_by`、`create_time`、`update_by`、`update_time` 审计字段（实体继承 `CommonEntity`）
+- 遇到 text/blob/json 字段时不会生成查询条件，blob 字段不生成表单输入
+
+操作步骤：
+
+1. 在「代码生成」中按表名/注释搜索目标表，点击「生成代码」；
+2. 填写模块名、业务名、类名、基础包名、权限前缀、接口路径等配置，可先「预览代码」确认；
+3. 点击「下载代码」得到 zip 包，按 `backend/`、`frontend/` 目录合并到工程；
+4. 在数据库补充菜单与按钮权限（可参考 `auth_permission` 中的 `system:gen:*` 与 `example:demo:*` 种子数据），并在前端 `dynamicRoutes` 中增加对应路由。
+
+模板文件位于 `emode-sys-gen/src/main/resources/templates/gen/`，可自行修改后重新构建生效。
 
 ## 开发约定
 
