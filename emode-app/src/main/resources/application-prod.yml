@@ -284,8 +284,8 @@ wx:
 sms:
   enabled: false
   sign-name: 启智编梦
-  access-key-id: LTAI5tFJawyUUiZvgG77sj3K
-  access-key-secret: NnRXTWKQDJSeR0aWmem8IvVnu0tC96
+  access-key-id: #占位
+  access-key-secret: #占位
   template-code-buy: SMS_491495367
   template-code-consume: SMS_491420401
   template-code-verify: SMS_491395365
