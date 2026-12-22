@@ -10,12 +10,12 @@
     </parent>
 
     <artifactId>emode-sys-base</artifactId>
+    <description>系统基础业务层</description>
 
     <dependencies>
         <dependency>
             <groupId>com.mini</groupId>
             <artifactId>emode-common</artifactId>
-            <version>1.6-SNAPSHOT</version>
         </dependency>
     </dependencies>
 

@@ -1,6 +1,7 @@
 package com.mini.biz.file;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.mini.common.constant.ErrorCodeConstant;
 import com.mini.common.constant.FileConstant;
 import com.mini.common.enums.str.Device;
 import com.mini.common.exception.service.EModeServiceException;
@@ -21,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author zhl
@@ -43,7 +45,7 @@ public class CommonFileBiz {
      */
     public void batchFileUpload(MultipartFile[] files) {
         if (files.length > 10) {
-            throw new EModeServiceException("批量文件限制10");
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "批量文件限制10");
         }
         Arrays.asList(files).parallelStream().forEach(this::singleFileUpload);
     }
@@ -88,5 +90,16 @@ public class CommonFileBiz {
         sysFileService.del(id);
         // 执行minio删除
         minIoUtil.deleteFile(sysFileDTO.getBucketName(), sysFileDTO.getFileUrl());
+    }
+
+    /**
+     * 文件下载
+     */
+    public String downloadFile(Long id) {
+        SysFileDTO sysFileDTO = sysFileService.getById(id);
+        if (Objects.isNull(sysFileDTO)) {
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "文件不存在");
+        }
+        return minIoUtil.getFileAuthUrl(sysFileDTO.getBucketName(), sysFileDTO.getFileUrl());
     }
 }

@@ -7,6 +7,7 @@ import com.mini.common.enums.str.MenuType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
@@ -16,6 +17,7 @@ import lombok.NoArgsConstructor;
  */
 @Schema(description = "系统权限详细记录表")
 @Data
+@EqualsAndHashCode(callSuper = false)
 @AllArgsConstructor
 @NoArgsConstructor
 @TableName("auth_permission")
@@ -40,6 +42,12 @@ public class AuthPermission {
     private String menuName;
 
     /**
+     * 菜单path
+     */
+    @Schema(name = "菜单path")
+    private String menuPath;
+
+    /**
      * 菜单url
      */
     @Schema(name = "菜单url")
@@ -54,7 +62,7 @@ public class AuthPermission {
     /**
      * 按钮类型 按钮 菜单
      */
-    @Schema(name = "按钮类型：按钮、菜单")
+    @Schema(name = "按钮类型：目录、按钮、菜单")
     private MenuType menuType;
 
     /**

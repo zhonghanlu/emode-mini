@@ -1,0 +1,23 @@
+1.更新yum包
+	yum update
+
+2.安装redis
+	yum install redis -y
+
+3.启动redis
+	systemctl start redis
+
+3.修改redis文件
+	vim /etc/redis.conf
+
+注释 #bind 127.0.0.1
+修改 protected-mode no
+修改 daemonize yes
+增加 requirepass password
+
+4.重启
+
+5.开机自启
+	systemctl enable redis
+
+6.通过外网服务器隧道连接远程redis

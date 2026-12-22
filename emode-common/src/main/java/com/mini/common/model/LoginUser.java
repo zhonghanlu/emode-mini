@@ -17,6 +17,20 @@ public class LoginUser {
      */
     private Long userId;
 
+    /**
+     * 家长id
+     */
+    private Long patriarchId;
+
+    /**
+     * 微信openId
+     */
+    private String openId;
+
+    /**
+     * 学生id
+     */
+    private Long studentId;
 
     /**
      * 用户名
@@ -27,6 +41,11 @@ public class LoginUser {
      * 用户名
      */
     private UserType userType;
+
+    /**
+     * 用户手机号
+     */
+    private String phoneNumber;
 
     /**
      * 菜单权限

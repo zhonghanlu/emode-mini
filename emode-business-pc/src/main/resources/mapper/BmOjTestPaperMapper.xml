@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.pc.mapper.BmOjTestPaperMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.entity.pc.BmOjTestPaper">
+        <id column="id" property="id"/>
+        <result column="test_paper_name" property="testPaperName"/>
+        <result column="tp_type" property="tpType"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <select id="page" resultType="com.mini.pojo.model.dto.pc.BmOjTestPaperDTO">
+        SELECT
+        botp.id,
+        botp.test_paper_name,
+        botp.pic_id,
+        botp.pic_url,
+        botp.tp_category_id,
+        botp.tp_category_name,
+        pItem.totalScore AS tpScore,
+        botp.tp_type,
+        botp.create_time,
+        au.username AS createBy,
+        pItem.problemCount
+        FROM
+        bm_oj_test_paper botp
+
+        LEFT JOIN (
+        SELECT
+        boti.tp_id,
+        COUNT(1) AS problemCount,
+        SUM( bop.problem_score ) AS totalScore
+        FROM
+        bm_oj_tp_item boti
+        LEFT JOIN bm_oj_problem bop ON bop.id = boti.problem_id AND bop.del_flag = 1
+        GROUP BY boti.tp_id
+        ) pItem ON pItem.tp_id = botp.id
+
+        INNER JOIN bm_oj_tp_label botl ON botp.id = botl.tp_id
+        <if test="query.labelIdList != null and query.labelIdList.size() > 0">
+            AND botl.label_id IN
+            <foreach collection="query.labelIdList" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+
+        LEFT JOIN auth_user au ON au.id = botp.create_by
+        WHERE
+        botp.del_flag = 1
+        <if test="query.tpId != null">
+            AND botp.id = #{query.tpId}
+        </if>
+        <if test="query.testPaperName != null and query.testPaperName != ''">
+            AND botp.test_paper_name LIKE CONCAT('%', #{query.testPaperName},'%')
+        </if>
+        <if test="query.tpType != null">
+            AND botp.tp_type = #{query.tpType}
+        </if>
+        <if test="query.tpCategoryId != null">
+            AND botp.tp_category_id = #{query.tpCategoryId}
+        </if>
+        GROUP BY
+        botp.id,
+        botp.test_paper_name,
+        botp.pic_id,
+        botp.pic_url,
+        botp.tp_category_id,
+        botp.tp_category_name,
+        pItem.totalScore,
+        pItem.problemCount,
+        botp.tp_type,
+        botp.create_time,
+        au.username
+        ORDER BY
+        botp.create_time DESC
+    </select>
+
+    <resultMap id="PaperProblemResulMap" type="com.mini.pojo.model.dto.pc.BmOjTestPaperProblemDTO">
+        <id column="id" property="id"/>
+        <result column="pic_id" property="picId"/>
+        <result column="pic_url" property="picUrl"/>
+        <result column="test_paper_name" property="testPaperName"/>
+        <result column="tpScore" property="tpScore"/>
+        <result column="tp_type" property="tpType"/>
+        <collection property="bmOjProblemPaperDTOList" ofType="com.mini.pojo.model.dto.pc.BmOjProblemPaperDTO">
+            <result column="problemId" property="id"/>
+            <result column="problem_type" property="problemType"/>
+            <result column="problem_description" property="problemDescription"/>
+            <result column="problem_score" property="problemScore"/>
+            <result column="problem_level" property="problemLevel"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectPaperProblemDetail" resultMap="PaperProblemResulMap">
+        SELECT botp.id,
+               botp.pic_id,
+               botp.pic_url,
+               botp.test_paper_name,
+               score.totalScore AS tpScore,
+               botp.tp_type,
+               bop.id           AS problemId,
+               bop.problem_type,
+               bop.problem_description,
+               bop.problem_score,
+               bop.problem_level
+        FROM bm_oj_test_paper botp
+                 LEFT JOIN (SELECT boti.tp_id,
+                                   SUM(bop.problem_score) AS totalScore
+                            FROM bm_oj_tp_item boti
+                                     LEFT JOIN bm_oj_problem bop ON bop.id = boti.problem_id AND bop.del_flag = 1
+                            GROUP BY boti.tp_id) score ON score.tp_id = botp.id
+                 LEFT JOIN bm_oj_tp_item boti ON botp.id = boti.tp_id
+                 LEFT JOIN bm_oj_problem bop ON boti.problem_id = bop.id
+        WHERE botp.del_flag = 1
+          AND botp.id = #{paperId}
+    </select>
+
+    <resultMap id="OperationResultMap" type="com.mini.pojo.model.vo.pc.BmOjTpItemDetailVo">
+        <result column="problem_type" property="problemType"/>
+        <collection property="operationProblemPaperVoList" ofType="com.mini.pojo.model.vo.pc.OperationProblemPaperVo">
+            <id column="problem_id" property="problemId"/>
+            <result column="problem_description" property="problemDescription"/>
+            <result column="problem_score" property="problemScore"/>
+            <association property="bmOjOperationVo" javaType="com.mini.pojo.model.vo.pc.BmOjOperationVo">
+                <id column="operation_id" property="operationId"/>
+                <result column="memory_limit" property="memoryLimit"/>
+                <result column="time_limit" property="timeLimit"/>
+                <result column="title" property="title"/>
+                <result column="input" property="input"/>
+                <result column="output" property="output"/>
+                <result column="example_input" property="exampleInput"/>
+                <result column="example_output" property="exampleOutput"/>
+            </association>
+        </collection>
+    </resultMap>
+
+    <select id="selectPaperOperation" resultMap="OperationResultMap">
+        SELECT bop.problem_type,
+        boo.id AS operation_id,
+        bop.problem_description,
+        boo.problem_id,
+        bop.problem_score,
+        boo.memory_limit,
+        boo.time_limit,
+        boo.title,
+        boo.input,
+        boo.output,
+        boo.example_input,
+        boo.example_output
+        FROM bm_oj_problem bop
+        LEFT JOIN bm_oj_operation boo ON bop.id = boo.problem_id
+        WHERE bop.del_flag = 1
+        AND bop.problem_type = 'OPERATION'
+        AND bop.id IN
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY bop.problem_level
+    </select>
+
+    <resultMap id="SimpleResultMap" type="com.mini.pojo.model.vo.pc.BmOjTpItemDetailVo">
+        <result column="problem_type" property="problemType"/>
+        <collection property="simpleProblemPaperVoList" ofType="com.mini.pojo.model.vo.pc.SimpleProblemPaperVo">
+            <id column="problem_id" property="problemId"/>
+            <result column="problem_score" property="problemScore"/>
+            <result column="problem_description" property="problemDescription"/>
+            <collection property="bmOjOptionDetailVoList" ofType="com.mini.pojo.model.vo.pc.BmOjOptionDetailVo">
+                <id column="option_id" property="optionId"/>
+                <result column="problem_option" property="problemOption"/>
+                <result column="problem_o_content" property="problemOContent"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <select id="selectPaperSimple" resultMap="SimpleResultMap">
+        SELECT bop.problem_type,
+        bopo.id AS option_id,
+        bopo.problem_id,
+        bop.problem_score,
+        bop.problem_description,
+        bopo.problem_option,
+        bopo.problem_o_content
+        FROM bm_oj_problem bop
+        LEFT JOIN bm_oj_p_option bopo ON bop.id = bopo.problem_id
+        WHERE bop.del_flag = 1
+        AND bop.problem_type != 'OPERATION'
+        AND bop.id IN
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY bop.problem_level,bopo.problem_option
+    </select>
+
+    <select id="selectSumScoreById" resultType="java.lang.Integer" parameterType="java.lang.Long">
+        SELECT SUM(bop.problem_score)
+        FROM bm_oj_problem bop
+                 LEFT JOIN bm_oj_tp_item boti ON bop.id = boti.problem_id
+        WHERE bop.del_flag = 1
+          AND boti.tp_id = #{paperId}
+    </select>
+
+    <select id="selectBySelf" resultType="com.mini.pojo.model.vo.pc.BmOjTestPaperSelfVo">
+        SELECT
+        bocsp.id,
+        botp.id AS paperId,
+        botp.test_paper_name,
+        botp.pic_url,
+        botp.tp_type,
+        IFNULL(pItem.totalScore, 0) AS tpScore,
+        bocsp.create_time,
+        bocsp.status,
+        pItem.problemCount
+        FROM bm_oj_course_stu_paper bocsp
+        LEFT JOIN bm_oj_test_paper botp ON bocsp.paper_id = botp.id AND botp.del_flag = 1
+        LEFT JOIN (
+            SELECT
+            boti.tp_id,
+            COUNT(1) AS problemCount,
+            SUM( bop.problem_score ) AS totalScore
+            FROM
+            bm_oj_tp_item boti
+            LEFT JOIN bm_oj_problem bop ON bop.id = boti.problem_id AND bop.del_flag = 1
+            GROUP BY boti.tp_id
+        ) pItem ON pItem.tp_id = botp.id
+        <where>
+            bocsp.stu_id = #{studentId}
+            <if test="query.testPaperName != null and query.testPaperName != ''">
+                AND botp.test_paper_name LIKE CONCAT('%', #{query.testPaperName}, '%')
+            </if>
+            <if test="query.startTime != null">
+                AND bocsp.create_time >= #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                AND bocsp.create_time &lt;= #{query.endTime}
+            </if>
+            <if test="query.yesOrNo != null">
+                AND bocsp.status = #{query.yesOrNo}
+            </if>
+        </where>
+        GROUP BY bocsp.id,
+        botp.id,
+        botp.test_paper_name,
+        botp.pic_url,
+        botp.tp_type,
+        bocsp.create_time,
+        bocsp.status,
+        pItem.problemCount
+        ORDER BY bocsp.create_time DESC
+    </select>
+
+    <select id="selectByTeacherId" resultType="com.mini.pojo.model.vo.operate.BmOjHomeworkHomeVo">
+        SELECT
+        botp.id AS paperId,
+        MAX(bocsp.course_id) as course_id,
+        MAX(bocsp.create_time) as create_time,
+        botp.pic_url,
+        botp.test_paper_name
+        FROM bm_oj_test_paper botp
+        LEFT JOIN bm_oj_course_stu_paper bocsp ON bocsp.paper_id = botp.id AND bocsp.del_flag = 1
+        WHERE botp.del_flag = 1
+        <if test="teacherId != null and teacherId != ''">
+            AND bocsp.create_by = #{teacherId}
+        </if>
+        GROUP BY
+        botp.id,
+        botp.pic_url,
+        botp.test_paper_name
+        ORDER BY MAX(bocsp.create_time) DESC
+        LIMIT 10
+    </select>
+
+    <resultMap id="PaperCategoryLabelResultMap" type="com.mini.pojo.model.dto.pc.BmOjTestPaperProblemDTO">
+        <id column="id" property="id"/>
+        <result column="tp_category_id" property="tpCategoryId"/>
+        <result column="category_name" property="tpCategoryName"/>
+        <collection property="tpLabelList" ofType="com.mini.pojo.entity.pc.BmOjTpLabel">
+            <id column="tpLabelId" property="id"/>
+            <result column="label_id" property="labelId"/>
+            <result column="label_name" property="labelName"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectPaperCategoryLabel" resultMap="PaperCategoryLabelResultMap">
+        SELECT
+            botp.id,
+            botp.tp_category_id,
+            boc.category_name,
+            botl.id AS tpLabelId,
+            botl.label_id,
+            botl.label_name
+        FROM
+            bm_oj_test_paper botp
+                LEFT JOIN bm_oj_category boc ON botp.tp_category_id = boc.id
+                LEFT JOIN bm_oj_tp_label botl ON botp.id = botl.tp_id
+        WHERE
+            botp.del_flag = 1
+          AND botp.id =  #{paperId}
+    </select>
+
+</mapper>

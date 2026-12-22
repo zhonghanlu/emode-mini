@@ -3,6 +3,7 @@ package com.mini.common.utils.http;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.servlet.http.HttpServletRequest;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.UnknownHostException;
@@ -14,6 +15,8 @@ public class IPUtils {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(IPUtils.class);
+
+    private static final String UNKNOWN = "unknown";
 
     public static String getIp() {
         String ip = getLocalIp();
@@ -70,4 +73,25 @@ public class IPUtils {
     }
 
 
+    public static String getClientIp(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip != null && !ip.isEmpty() && !UNKNOWN.equalsIgnoreCase(ip)) {
+            // 多个IP时取第一个
+            if (ip.contains(",")) {
+                ip = ip.split(",")[0];
+            }
+        } else {
+            ip = request.getHeader("Proxy-Client-IP");
+        }
+
+        if (ip == null || ip.isEmpty() || UNKNOWN.equalsIgnoreCase(ip)) {
+            ip = request.getHeader("WL-Proxy-Client-IP");
+        }
+
+        if (ip == null || ip.isEmpty() || UNKNOWN.equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
+        }
+
+        return ip;
+    }
 }

@@ -9,6 +9,7 @@ import com.mini.auth.model.query.AuthUserQuery;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -53,4 +54,9 @@ public interface AuthUserMapper extends BaseMapper<AuthUser> {
      * 根据id查询用户所有角色
      */
     Set<String> getUserRoleByIdForSet(long id);
+
+    /**
+     * 批量保存用户信息
+     */
+    int batchSave(@Param("list") List<AuthUser> authUserList);
 }

@@ -48,7 +48,7 @@ public class StrUtil extends StringUtils {
                 } else {
                     char[] chars = new char[strLength];
 
-                    for(int i = 0; i < strLength; ++i) {
+                    for (int i = 0; i < strLength; ++i) {
                         if (i >= startInclude && i < endExclude) {
                             chars[i] = replacedChar;
                         } else {
@@ -60,6 +60,38 @@ public class StrUtil extends StringUtils {
                 }
             }
         }
+    }
+
+    /**
+     * 去除末尾空格
+     */
+    public static String removeLastSpace(String inputStr) {
+        if (StringUtils.isNotEmpty(inputStr)) {
+            char[] chars = inputStr.toCharArray();
+            if (chars[chars.length - 1] == ' ') {
+                return new String(chars, 0, chars.length - 1);
+            } else {
+                return inputStr;
+            }
+        }
+        return inputStr;
+    }
+
+    /**
+     * 去除末尾换行符
+     */
+    public static String removeLastNewLine(String input) {
+        if (StringUtils.isEmpty(input)) {
+            return input;
+        }
+
+        while (!input.isEmpty() && (input.charAt(input.length() - 1) == '\n'
+                || input.charAt(input.length() - 1) == '\r'
+                || input.charAt(input.length() - 1) == ' ')) {
+            input = input.substring(0, input.length() - 1);
+        }
+
+        return input;
     }
 
 }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.pc.mapper.BmOjPOptionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.entity.pc.BmOjPOption">
+        <id column="id" property="id"/>
+        <result column="problem_id" property="problemId"/>
+        <result column="problem_option" property="problemOption"/>
+        <result column="problem_o_content" property="problemOContent"/>
+    </resultMap>
+
+    <insert id="batchSave" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+        INSERT INTO bm_oj_p_option (id,problem_id, problem_option, problem_o_content) VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.id},#{item.problemId}, #{item.problemOption}, #{item.problemOContent})
+        </foreach>
+    </insert>
+
+    <select id="selectByProblemId" resultType="com.mini.pojo.model.vo.pc.BmOjOptionDetailVo">
+        SELECT bopo.id AS optionId,
+               bopo.problem_option,
+               bopo.problem_o_content
+        FROM bm_oj_p_option bopo
+        WHERE bopo.problem_id = #{problemId}
+    </select>
+</mapper>

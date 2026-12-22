@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.pc.mapper.BmOjStuPaperTempMapper">
+
+    <insert id="batchSave">
+        INSERT INTO bm_oj_stu_paper_temp (id,only_relation_id,paper_id,problem_id,
+        problem_type,course_type,input, stu_id,create_time,update_time, del_flag,create_by,update_by)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.id},#{item.onlyRelationId},#{item.paperId},#{item.problemId},
+            #{item.problemType},#{item.courseType},#{item.input},#{item.stuId},#{item.createTime},#{item.updateTime},#{item.delFlag},#{item.createBy},#{item.updateBy})
+        </foreach>
+    </insert>
+</mapper>

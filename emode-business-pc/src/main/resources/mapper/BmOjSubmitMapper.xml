@@ -1,0 +1,479 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.pc.mapper.BmOjSubmitMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.entity.pc.BmOjSubmit">
+        <id column="id" property="id"/>
+        <result column="problem_id" property="problemId"/>
+        <result column="status" property="status"/>
+        <result column="score" property="score"/>
+        <result column="code_input" property="codeInput"/>
+        <result column="code_output" property="codeOutput"/>
+        <result column="language" property="language"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectBetweenYearTime" resultType="com.mini.pojo.model.dto.pc.BmOjSubmitTimeDTO">
+        SELECT bos.create_time AS submitTime,
+               bos.status      AS status
+        FROM bm_oj_submit bos
+        WHERE bos.del_flag = 1
+          AND bos.stu_id = #{stuId}
+          AND bos.submit_type = 'simple'
+          AND bos.create_time BETWEEN #{yearStartTime} AND #{yearEndTime}
+
+        UNION ALL
+
+        SELECT boos.create_time   AS submitTime,
+               boos.answer_status AS status
+        FROM bm_oj_option_submit boos
+        WHERE boos.del_flag = 1
+          AND boos.stu_id = #{stuId}
+          AND boos.submit_type = 'simple'
+          AND boos.create_time BETWEEN #{yearStartTime} AND #{yearEndTime}
+    </select>
+
+    <select id="selectScoreByRelationIdList" resultType="com.mini.pojo.model.dto.pc.BmOjSubmitScoreDTO">
+        SELECT
+        bos.id,
+        bos.only_relation_id,
+        bos.score
+        FROM
+        bm_oj_submit bos
+        JOIN(
+        SELECT problem_id,only_relation_id, MAX(create_time) AS max_time
+        FROM bm_oj_submit
+        WHERE del_flag = 1
+        GROUP BY problem_id,only_relation_id
+        )latest ON bos.problem_id = latest.problem_id AND bos.create_time = latest.max_time
+        WHERE
+        bos.del_flag = 1
+        AND bos.only_relation_id IN
+        <foreach item="item" collection="relationIdList" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        AND bos.submit_type = 'paper'
+
+        UNION ALL
+
+        SELECT
+        boos.id,
+        boos.only_relation_id,
+        boos.score
+        FROM
+        bm_oj_option_submit boos
+        JOIN(
+        SELECT problem_id,only_relation_id, MAX(create_time) AS max_time
+        FROM bm_oj_option_submit
+        WHERE del_flag = 1
+        GROUP BY problem_id,only_relation_id
+        )latest ON boos.problem_id = latest.problem_id AND boos.create_time = latest.max_time
+        WHERE
+        boos.del_flag = 1
+        AND boos.only_relation_id IN
+        <foreach item="item" collection="relationIdList" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        AND boos.submit_type = 'paper'
+    </select>
+
+    <select id="selectBetweenYearCount" resultType="com.mini.pojo.model.dto.pc.BmOjSubmitCountDTO">
+        SELECT bos.create_time AS submitTime,
+               COUNT(1)        AS submitCount,
+               bos.problem_id
+        FROM bm_oj_submit bos
+        WHERE bos.del_flag = 1
+          AND bos.stu_id = #{stuId}
+          AND bos.submit_type = 'paper'
+          AND bos.status = 'ac_success'
+          AND bos.create_time BETWEEN #{yearStartTime} AND #{yearEndTime}
+        GROUP BY bos.problem_id, bos.create_time
+
+        UNION ALL
+
+        SELECT boos.create_time AS submitTime,
+               COUNT(1)         AS submitCount,
+               boos.problem_id
+        FROM bm_oj_option_submit boos
+        WHERE boos.del_flag = 1
+          AND boos.stu_id = #{stuId}
+          AND boos.submit_type = 'paper'
+          AND boos.answer_status = 'yes'
+          AND boos.create_time BETWEEN #{yearStartTime} AND #{yearEndTime}
+        GROUP BY boos.problem_id, boos.create_time
+    </select>
+
+    <select id="selectPerformanceByRelationIdList"
+            resultType="com.mini.pojo.model.dto.pc.BmSubmitPerformanceDTO">
+        SELECT
+        bosp.id AS onlyRelationId,
+        bosp.stu_id,
+        boti.problem_id,
+        bop.problem_no,
+        CASE
+        WHEN bos.STATUS IS NULL THEN
+        'no'
+        ELSE
+        'yes'
+        END AS `status`,
+        CASE
+        WHEN bos.opt_time IS NULL THEN
+        0
+        ELSE
+        bos.opt_time
+        END AS opt_time,
+        CASE
+        WHEN bos.score IS NULL THEN
+        0
+        ELSE
+        bos.score
+        END AS singleScore,
+        bop.problem_type
+        FROM
+        bm_oj_course_stu_paper bosp
+        INNER JOIN bm_oj_tp_item boti ON bosp.paper_id = boti.tp_id
+        INNER JOIN bm_oj_problem bop ON boti.problem_id = bop.id AND bop.problem_type = 'operation'
+        LEFT JOIN bm_oj_submit bos ON bosp.id = bos.only_relation_id AND bos.problem_id = boti.problem_id AND bos.stu_id
+        = bosp.stu_id AND bos.del_flag = 1
+        AND bos.create_time = ( SELECT MAX( create_time ) FROM bm_oj_submit WHERE only_relation_id = bosp.id AND
+        problem_id = bos.problem_id AND del_flag = 1 )
+        WHERE
+        bosp.id IN
+        <foreach item="item" collection="relationIdList" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+
+        UNION ALL
+
+        SELECT
+        bosp.id AS onlyRelationId,
+        bosp.stu_id,
+        boti.problem_id,
+        bop.problem_no,
+        CASE
+        WHEN boos.answer_status IS NULL THEN
+        'no'
+        ELSE
+        'yes'
+        END AS `status`,
+        0 AS opt_time,
+        CASE
+        WHEN boos.score IS NULL THEN
+        0
+        ELSE
+        boos.score
+        END AS singleScore
+        ,
+        bop.problem_type
+        FROM
+        bm_oj_course_stu_paper bosp
+        INNER JOIN bm_oj_tp_item boti ON bosp.paper_id = boti.tp_id
+        INNER JOIN bm_oj_problem bop ON boti.problem_id = bop.id AND bop.problem_type != 'operation'
+        LEFT JOIN bm_oj_option_submit boos ON bosp.id = boos.only_relation_id AND boos.problem_id = boti.problem_id AND
+        boos.stu_id = bosp.stu_id AND boos.del_flag = 1
+        AND boos.create_time = ( SELECT MAX( create_time ) FROM bm_oj_option_submit WHERE only_relation_id = bosp.id AND
+        problem_id = boos.problem_id AND del_flag = 1 )
+        WHERE
+        bosp.id IN
+        <foreach item="item" collection="relationIdList" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="rankingPage" resultType="com.mini.pojo.model.vo.pc.BmOjRankingPaperVo">
+        SELECT stu_id,
+        stuName,
+        SUM(submitCount) AS submitCount,
+        SUM(problemCount) AS problemCount,
+        SUM(rightCount) AS rightCount,
+        SUM(wrongCount) AS wrongCount,
+        ROUND(
+        IFNULL(SUM(rightCount) * 1.0 / NULLIF(SUM(submitCount), 0), 0),
+        4) AS acRate
+        FROM (
+        -- 编程题部分
+        SELECT bos.stu_id,
+        bs.stu_name AS stuName,
+        COUNT(bos.id) AS submitCount,
+        COUNT(DISTINCT bos.problem_id) AS problemCount,
+        SUM(CASE WHEN bos.status = 'Accepted' THEN 1 ELSE 0 END) AS rightCount,
+        COUNT(bos.id) - SUM(CASE WHEN bos.status = 'Accepted' THEN 1 ELSE 0 END) AS wrongCount
+        FROM bm_oj_submit bos
+        LEFT JOIN bm_student bs ON bos.stu_id = bs.id
+        WHERE bos.del_flag = 1
+        <if test="query.stuName != null and query.stuName !=''">
+            AND bs.stu_name LIKE CONCAT('%', #{query.stuName}, '%')
+        </if>
+        GROUP BY bos.stu_id
+
+        UNION ALL
+
+        -- 选择题部分
+        SELECT boos.stu_id,
+        bs.stu_name AS stuName,
+        COUNT(boos.id) AS submitCount,
+        COUNT(DISTINCT boos.problem_id) AS problemCount,
+        SUM(CASE WHEN boos.answer_status = 'yes' THEN 1 ELSE 0 END) AS rightCount,
+        COUNT(boos.id) - SUM(CASE WHEN boos.answer_status = 'yes' THEN 1 ELSE 0 END) AS wrongCount
+        FROM bm_oj_option_submit boos
+        LEFT JOIN bm_student bs ON boos.stu_id = bs.id
+        WHERE boos.del_flag = 1
+        <if test="query.stuName != null and query.stuName !=''">
+            AND bs.stu_name LIKE CONCAT('%', #{query.stuName}, '%')
+        </if>
+        GROUP BY boos.stu_id) tmp
+        GROUP BY stu_id, stuName
+        ORDER BY acRate DESC, submitCount DESC
+    </select>
+
+    <select id="submitHistoryPage" resultType="com.mini.pojo.model.vo.pc.BmOjSubmitHistoryVo">
+        SELECT * FROM (
+        SELECT bos.id,
+        bos.stu_id,
+        bs.stu_name,
+        bos.problem_id,
+        bos.`language`,
+        bos.submit_type,
+        bos.`status`,
+        bos.opt_time,
+        bos.opt_memory,
+        bos.score,
+        bos.create_time,
+        bop.problem_type,
+        bop.problem_description AS problemName,
+        bop.problem_score
+        FROM bm_oj_submit bos
+        LEFT JOIN bm_student bs ON bos.stu_id = bs.id
+        LEFT JOIN bm_oj_problem bop ON bop.id = bos.problem_id
+        WHERE bos.del_flag = 1
+        AND bos.submit_type = 'simple'
+        <if test="query.language != null">
+            AND bos.language = #{query.language}
+        </if>
+        <if test="query.submitStatus != null">
+            AND bos.status = #{query.submitStatus}
+        </if>
+        <if test="query.stuId != null and query.stuId != ''">
+            AND bos.stu_id = #{query.stuId}
+        </if>
+        <if test="query.stuName != null and query.stuName !=''">
+            AND bs.stu_name LIKE CONCAT("%",#{query.stuName},"%")
+        </if>
+
+        UNION ALL
+
+        SELECT boos.id,
+        boos.stu_id,
+        bs.stu_name,
+        boos.problem_id,
+        "other" AS `language`,
+        boos.submit_type,
+        "ac_success" AS `status`,
+        0 AS opt_time,
+        0 AS opt_memory,
+        boos.score,
+        boos.create_time,
+        bop.problem_type,
+        bop.problem_description AS problemName,
+        bop.problem_score
+        FROM bm_oj_option_submit boos
+        LEFT JOIN bm_student bs ON boos.stu_id = bs.id
+        LEFT JOIN bm_oj_problem bop ON bop.id = boos.problem_id
+        WHERE boos.del_flag = 1
+        AND boos.submit_type = 'simple'
+        <if test="query.stuId != null and query.stuId != ''">
+            AND boos.stu_id = #{query.stuId}
+        </if>
+        <if test="query.stuName != null and query.stuName !=''">
+            AND bs.stu_name LIKE CONCAT("%",#{query.stuName},"%")
+        </if>
+        ) AS combined_result
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="submitPaperHistoryPage" resultType="com.mini.pojo.model.vo.pc.BmOjSubmitPaperHistoryVo">
+        SELECT
+        paperInfo.only_relation_id,
+        paperInfo.paper_id,
+        paper.test_paper_name,
+        paper.tp_type,
+        paperInfo.stuId,
+        paperInfo.stu_name,
+        SUM(paperInfo.score) AS totalScore,
+        paper.totalProblemScore,
+        SUM(paperInfo.opt_time) AS optTime,
+        paperInfo.create_time
+        FROM
+        (
+        SELECT
+        bos.only_relation_id,
+        bos.paper_id,
+        bos.id,
+        bs.id AS stuId,
+        bs.stu_name,
+        bos.opt_time,
+        bos.score,
+        bos.create_time,
+        bop.problem_score
+        FROM bm_oj_submit bos
+        LEFT JOIN bm_student bs ON bos.stu_id = bs.id
+        LEFT JOIN bm_oj_problem bop ON bop.id = bos.problem_id
+        WHERE bos.del_flag = 1
+        AND bos.submit_type = 'paper'
+        <if test="query.stuId != null and query.stuId != ''">
+            AND bos.stu_id = #{query.stuId}
+        </if>
+        <if test="query.stuName != null and query.stuName !=''">
+            AND bs.stu_name LIKE CONCAT("%",#{query.stuName},"%")
+        </if>
+
+        UNION ALL
+
+        SELECT
+        boos.only_relation_id,
+        boos.paper_id,
+        boos.id,
+        bs.id AS stuId,
+        bs.stu_name,
+        0 AS opt_time,
+        boos.score,
+        boos.create_time,
+        bop.problem_score
+        FROM bm_oj_option_submit boos
+        LEFT JOIN bm_student bs ON boos.stu_id = bs.id
+        LEFT JOIN bm_oj_problem bop ON bop.id = boos.problem_id
+        WHERE boos.del_flag = 1
+        AND boos.submit_type = 'paper'
+        <if test="query.stuId != null and query.stuId != ''">
+            AND boos.stu_id = #{query.stuId}
+        </if>
+        <if test="query.stuName != null and query.stuName !=''">
+            AND bs.stu_name LIKE CONCAT("%",#{query.stuName},"%")
+        </if>
+
+        ) AS paperInfo
+        LEFT JOIN (
+        SELECT
+        botp.id,
+        botp.test_paper_name,
+        botp.tp_type,
+        SUM(bop.problem_score) AS totalProblemScore
+        FROM
+        bm_oj_test_paper botp
+        LEFT JOIN bm_oj_tp_item botpi ON botpi.tp_id = botp.id
+        LEFT JOIN bm_oj_problem bop ON bop.id = botpi.problem_id
+        WHERE botp.del_flag = 1
+        GROUP BY
+        botp.id,
+        botp.tp_type,
+        botp.test_paper_name
+        )AS paper ON paper.id = paperInfo.paper_id
+        <where>
+            <if test="query.paperName != null and query.paperName !=''">
+                AND paper.test_paper_name LIKE CONCAT('%', #{query.paperName}, '%')
+            </if>
+        </where>
+        GROUP BY
+        paperInfo.only_relation_id,
+        paperInfo.paper_id,
+        paperInfo.stuId,
+        paperInfo.stu_name,
+        paper.test_paper_name,
+        paperInfo.create_time
+        ORDER BY paperInfo.create_time DESC
+    </select>
+
+    <select id="selectPaperData" resultType="com.mini.pojo.model.dto.pc.BmOjSubmitPaperDTO">
+        SELECT bos.id,
+               bos.problem_id,
+               bop.problem_type,
+               bos.language,
+               bos.code_input AS submitCode
+        FROM bm_oj_submit bos
+                 LEFT JOIN bm_oj_problem bop ON bos.problem_id = bop.id
+        WHERE bos.only_relation_id = #{onlyRelationId}
+          AND bos.paper_id = #{paperId}
+          AND bos.create_time = #{createTime}
+    </select>
+
+    <select id="selectFinishCountByRelationIdList"
+            resultType="com.mini.pojo.model.dto.pc.BmOjSubmitFinishCountDTO">
+        SELECT
+        IFNULL(finish.only_relation_id,0) AS onlyRelationId,
+        SUM(finish.finishCount) AS problemCountFinish
+        FROM (
+        SELECT
+        bos.only_relation_id,
+        bos.problem_id,
+        COUNT(DISTINCT bos.problem_id) AS finishCount
+        FROM bm_oj_submit bos
+        WHERE bos.stu_id = #{stuId}
+        AND bos.only_relation_id IN
+        <foreach collection="relationIdList" separator="," open="(" close=")" item="item">
+            #{item}
+        </foreach>
+        GROUP BY bos.only_relation_id,bos.problem_id
+
+        UNION ALL
+
+        SELECT
+        boos.only_relation_id,
+        boos.problem_id,
+        COUNT(DISTINCT boos.problem_id) AS finishCount
+        FROM bm_oj_option_submit boos
+        WHERE boos.stu_id = #{stuId}
+        AND boos.only_relation_id IN
+        <foreach collection="relationIdList" separator="," open="(" close=")" item="item">
+            #{item}
+        </foreach>
+        GROUP BY boos.only_relation_id,boos.problem_id
+        ) finish
+        GROUP BY finish.only_relation_id
+    </select>
+
+    <select id="selectSubmitIsAnswered" resultType="com.mini.pojo.model.dto.pc.BmOJSubmitAnsweredDTO">
+        SELECT
+        bos.problem_id AS problemId,
+        CASE WHEN bos.STATUS = 'Accepted' THEN
+            TRUE
+        ELSE
+            FALSE
+        END AS isAnswered
+        FROM
+        bm_oj_submit bos
+        WHERE
+        bos.del_flag = 1
+        AND bos.stu_id = #{stuId}
+        AND bos.submit_type = 'simple'
+        AND bos.STATUS = 'Accepted'
+        AND bos.problem_id IN
+        <foreach collection="problemIdList" separator="," open="(" close=")" item="item">
+            #{item}
+        </foreach>
+        GROUP BY bos.problem_id,bos.STATUS
+
+        UNION ALL
+
+        SELECT
+        boos.problem_id AS problemId,
+        CASE WHEN boos.answer_status = 'yes' THEN
+            TRUE
+        ELSE
+            FALSE
+        END AS isAnswered
+        FROM
+        bm_oj_option_submit boos
+        WHERE
+        boos.del_flag = 1
+        AND boos.stu_id = #{stuId}
+        AND boos.submit_type = 'simple'
+        AND boos.answer_status = 'yes'
+        AND boos.problem_id IN
+        <foreach collection="problemIdList" separator="," open="(" close=")" item="item">
+            #{item}
+        </foreach>
+        GROUP BY boos.problem_id,boos.answer_status
+    </select>
+
+</mapper>

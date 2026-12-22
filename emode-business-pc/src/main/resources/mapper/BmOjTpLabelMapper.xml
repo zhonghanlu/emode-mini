@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.pc.mapper.BmOjTpLabelMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.entity.pc.BmOjTpLabel">
+        <id column="id" property="id"/>
+        <result column="tp_id" property="tpId"/>
+        <result column="label_id" property="labelId"/>
+    </resultMap>
+
+    <insert id="batchSave">
+        INSERT INTO bm_oj_tp_label (id,tp_id, label_id,label_name) VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.id},#{item.tpId}, #{item.labelId}, #{item.labelName})
+        </foreach>
+    </insert>
+
+</mapper>

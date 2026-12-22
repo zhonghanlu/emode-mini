@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.manager.mapper.BmCourseMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.model.dto.course.BmCourseDTO">
+        <id column="id" property="id"/>
+        <result column="course_type" property="courseType"/>
+        <result column="course_name" property="courseName"/>
+        <result column="week_one" property="weekOne"/>
+        <result column="course_start_time" property="courseStartTime"/>
+        <result column="course_end_time" property="courseEndTime"/>
+        <result column="class_person_size" property="classPersonSize"/>
+        <result column="class_room_id" property="classRoomId"/>
+        <result column="class_room_name" property="classRoomName"/>
+        <result column="tea_id" property="teaId"/>
+        <result column="tea_name" property="teaName"/>
+        <result column="class_grade_id" property="classGradeId"/>
+        <result column="class_grade_name" property="classGradeName"/>
+        <result column="course_status" property="courseStatus"/>
+    </resultMap>
+
+    <update id="batchUpdate">
+        UPDATE bm_course bc
+        SET bc.del_flag = -1
+        WHERE bc.id IN
+        <foreach item="item" collection="idList" separator="," close=")" open="(" index="index">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="updateBatch">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE bm_course bc
+            <set>
+                <if test="item.courseType != null">
+                    bc.course_type = #{item.courseType},
+                </if>
+                <if test="item.courseName != null">
+                    bc.course_name = #{item.courseName},
+                </if>
+                <if test="item.weekOne != null">
+                    bc.week_one = #{item.weekOne},
+                </if>
+                <if test="item.courseStartTime != null">
+                    bc.course_start_time = #{item.courseStartTime},
+                </if>
+                <if test="item.courseEndTime != null">
+                    bc.course_end_time = #{item.courseEndTime},
+                </if>
+                <if test="item.classPersonSize != null">
+                    bc.class_person_size = #{item.classPersonSize},
+                </if>
+                <if test="item.classRoomId != null">
+                    bc.class_room_id = #{item.classRoomId},
+                </if>
+                <if test="item.classRoomName != null">
+                    bc.class_room_name = #{item.classRoomName},
+                </if>
+                <if test="item.teaId != null">
+                    bc.tea_id = #{item.teaId},
+                </if>
+                <if test="item.teaName != null">
+                    bc.tea_name = #{item.teaName},
+                </if>
+                <if test="item.classGradeId != null">
+                    bc.class_grade_id = #{item.classGradeId},
+                </if>
+                <if test="item.classGradeName != null">
+                    bc.class_grade_name = #{item.classGradeName},
+                </if>
+            </set>
+            WHERE bc.id = #{item.id}
+        </foreach>
+    </update>
+
+    <select id="page" resultMap="BaseResultMap">
+        SELECT
+        bc.id,
+        bc.course_type,
+        bc.course_name,
+        bc.week_one,
+        bc.course_start_time,
+        bc.course_end_time,
+        IFNULL(bscgCount.gradeCount,0) AS class_person_size,
+        bc.class_room_id,
+        bc.class_room_name,
+        bc.tea_id,
+        bc.tea_name,
+        bc.class_grade_id,
+        bc.class_grade_name,
+        bc.course_status
+        FROM
+        bm_course bc
+        LEFT JOIN (
+        SELECT bscg.class_grade_id, COUNT(1) AS gradeCount FROM bm_stu_class_grade bscg
+        WHERE bscg.del_flag = 1
+        GROUP BY bscg.class_grade_id
+        ) bscgCount ON bc.class_grade_id = bscgCount.class_grade_id
+        <where>
+            bc.del_flag = 1
+            <if test="query.courseType != null">
+                AND bc.course_type = #{query.courseType}
+            </if>
+            <if test="query.courseName != null and query.courseName != ''">
+                AND bc.course_name LIKE CONCAT("%",#{query.courseName},"%")
+            </if>
+            <if test="query.weekOne != null and query.weekOne != ''">
+                AND bc.week_one = #{query.weekOne}
+            </if>
+            <if test="query.courseStartTime != null">
+                AND bc.course_start_time &gt;= #{query.courseStartTime}
+            </if>
+            <if test="query.courseEndTime != null">
+                AND bc.course_end_time &lt;= #{query.courseEndTime}
+            </if>
+            <if test="query.classGradeName != null and query.classGradeName != ''">
+                AND bc.class_grade_name LIKE CONCAT("%",#{query.classGradeName},"%")
+            </if>
+            <if test="query.currentTeaId != 1 and query.currentTeaId != null">
+                AND bc.tea_id = #{query.currentTeaId}
+            </if>
+            <if test="query.teaName != null and query.teaName != ''">
+                AND bc.tea_name LIKE CONCAT("%",#{query.teaName},"%")
+            </if>
+            <if test="query.classRoomName != null and query.classRoomName != ''">
+                AND bc.class_room_name LIKE CONCAT("%",#{query.classRoomName},"%")
+            </if>
+            <if test="query.courseStatus != null">
+                AND bc.course_status = #{query.courseStatus}
+            </if>
+        </where>
+        <if test="query.courseStatus != null and query.courseStatus.value == 'class_has_end'">
+            ORDER BY bc.course_start_time DESC
+        </if>
+        <if test="query.courseStatus != null and query.courseStatus.value != 'class_has_end'">
+            ORDER BY bc.course_start_time ASC
+        </if>
+    </select>
+
+    <select id="nonSchedulePage" resultType="com.mini.pojo.model.dto.course.BmCourseDTO">
+        SELECT
+        bc.id,
+        bc.course_type,
+        bc.course_name,
+        bc.week_one,
+        bc.course_start_time,
+        bc.course_end_time,
+        IFNULL(bscgCount.gradeCount,0) AS class_person_size,
+        bc.class_room_id,
+        bc.class_room_name,
+        bc.tea_id,
+        bc.tea_name,
+        bc.class_grade_id,
+        bc.class_grade_name,
+        bc.course_status
+        FROM
+        bm_course bc
+        LEFT JOIN (
+        SELECT bscg.class_grade_id, COUNT(1) AS gradeCount FROM bm_stu_class_grade bscg
+        WHERE bscg.del_flag = 1
+        GROUP BY bscg.class_grade_id
+        ) bscgCount ON bc.class_grade_id = bscgCount.class_grade_id
+        <where>
+            bc.del_flag = 1
+            AND NOT EXISTS (
+                SELECT 1 FROM bm_course_schedule_item bcsi
+                WHERE bcsi.cur_id = bc.id
+                AND bcsi.del_flag = 1
+                <if test="query.courseStartTime != null">
+                    AND bcsi.range_start_time &gt;= #{query.courseStartTime}
+                </if>
+                <if test="query.courseEndTime != null">
+                    AND bcsi.range_end_time &lt;= #{query.courseEndTime}
+                </if>
+            )
+            <if test="query.courseType != null">
+                AND bc.course_type = #{query.courseType}
+            </if>
+            <if test="query.courseName != null and query.courseName != ''">
+                AND bc.course_name LIKE CONCAT("%",#{query.courseName},"%")
+            </if>
+            <if test="query.weekOne != null and query.weekOne != ''">
+                AND bc.week_one = #{query.weekOne}
+            </if>
+            <if test="query.courseStartTime != null">
+                AND bc.course_start_time &gt;= #{query.courseStartTime}
+            </if>
+            <if test="query.courseEndTime != null">
+                AND bc.course_end_time &lt;= #{query.courseEndTime}
+            </if>
+            <if test="query.classGradeName != null and query.classGradeName != ''">
+                AND bc.class_grade_name LIKE CONCAT("%",#{query.classGradeName},"%")
+            </if>
+            <if test="query.currentTeaId != 1 and query.currentTeaId != null">
+                AND bc.tea_id = #{query.currentTeaId}
+            </if>
+            <if test="query.teaName != null and query.teaName != ''">
+                AND bc.tea_name LIKE CONCAT("%",#{query.teaName},"%")
+            </if>
+            <if test="query.classRoomName != null and query.classRoomName != ''">
+                AND bc.class_room_name LIKE CONCAT("%",#{query.classRoomName},"%")
+            </if>
+            <if test="query.courseStatus != null">
+                AND bc.course_status = #{query.courseStatus}
+            </if>
+        </where>
+        <if test="query.courseStatus != null and query.courseStatus.value == 'class_has_end'">
+            ORDER BY bc.course_start_time DESC
+        </if>
+        <if test="query.courseStatus != null and query.courseStatus.value != 'class_has_end'">
+            ORDER BY bc.course_start_time ASC
+        </if>
+    </select>
+
+    <select id="courseStuInfo" resultType="com.mini.pojo.model.vo.course.BmStuCourseVo"
+            parameterType="java.lang.Long">
+        SELECT bscg.stu_id,
+               bscg.stu_name
+        FROM bm_course bc
+                 LEFT JOIN bm_stu_class_grade bscg ON bc.class_grade_id = bscg.class_grade_id
+            AND bscg.del_flag = 1
+        WHERE bc.del_flag = 1
+          AND bc.id = #{courseId}
+    </select>
+
+    <resultMap id="CourseDetailMap" type="com.mini.pojo.model.vo.course.BmCourseVo">
+        <id column="id" property="id"/>
+        <result column="course_type" property="courseType"/>
+        <result column="course_name" property="courseName"/>
+        <result column="week_one" property="weekOne"/>
+        <result column="course_start_time" property="courseStartTime"/>
+        <result column="course_end_time" property="courseEndTime"/>
+        <result column="class_person_size" property="classPersonSize"/>
+        <result column="class_room_id" property="classRoomId"/>
+        <result column="class_room_name" property="classRoomName"/>
+        <result column="tea_id" property="teaId"/>
+        <result column="tea_name" property="teaName"/>
+        <result column="class_grade_id" property="classGradeId"/>
+        <result column="class_grade_name" property="classGradeName"/>
+        <result column="course_status" property="courseStatus"/>
+
+        <collection property="bmCourseStuSignVoList" ofType="com.mini.pojo.model.vo.course.BmCourseStuSignVo">
+            <id column="signId" property="signId"/>
+            <result column="stuId" property="stuId"/>
+            <result column="stu_name" property="stuName"/>
+            <result column="sign_status" property="signStatus"/>
+        </collection>
+
+        <collection property="bmCourseStuPicVoList" ofType="com.mini.pojo.model.vo.course.BmCourseStuPicVo">
+            <id column="stuId" property="stuId"/>
+            <result column="stu_name" property="stuName"/>
+            <collection property="picList" ofType="com.mini.pojo.model.vo.course.BmCourseStuPicItemVo">
+                <id column="fileId" property="fileId"/>
+                <result column="fileUrl" property="fileUrl"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <select id="selectDetailById" resultMap="CourseDetailMap">
+        SELECT bc.id,
+               bc.course_type,
+               bc.course_name,
+               bc.week_one,
+               bc.course_start_time,
+               bc.course_end_time,
+               bc.class_person_size,
+               bc.class_room_id,
+               bc.class_room_name,
+               bc.tea_id,
+               bc.tea_name,
+               bc.class_grade_id,
+               bc.class_grade_name,
+               bc.course_status,
+               bs.id       AS stuId,
+               bs.stu_name,
+               bcss.id     AS signId,
+               bcss.sign_status,
+               bcsp.id     AS picId,
+               bcsp.pic_id AS fileId,
+               sf.file_url AS fileUrl
+        FROM bm_course bc
+                 LEFT JOIN bm_stu_class_grade bscg ON bc.class_grade_id = bscg.class_grade_id AND bscg.del_flag = 1
+                 LEFT JOIN bm_student bs ON bscg.stu_id = bs.id AND bs.del_flag = 1
+                 LEFT JOIN bm_course_stu_sign bcss
+                           ON bc.id = bcss.course_id AND bcss.stu_id = bs.id AND bcss.del_flag = 1
+                 LEFT JOIN bm_course_stu_pic bcsp
+                           ON bc.id = bcsp.course_id AND bcsp.stu_id = bs.id AND bcsp.del_flag = 1
+                 LEFT JOIN sys_file sf ON bcsp.pic_id = sf.id AND sf.del_flag = 1
+        WHERE bc.del_flag = 1
+          AND bc.id = #{courseId}
+    </select>
+
+    <select id="selectNotesByCourseId" resultType="com.mini.pojo.model.vo.course.BmCourseNotesVo">
+        SELECT bcn.file_id AS bcnId,
+               bcn.file_type,
+               sf.file_url
+        FROM bm_course_notes bcn
+                 LEFT JOIN sys_file sf ON bcn.file_id = sf.id
+            AND sf.del_flag = 1
+        WHERE bcn.del_flag = 1
+          AND bcn.course_id = #{courseId}
+    </select>
+
+    <select id="selectDistributeTpId" resultType="java.lang.Long" parameterType="java.lang.Long">
+        SELECT bocsp.paper_id
+        FROM `bm_oj_course_stu_paper` bocsp
+        WHERE bocsp.del_flag = 1
+          AND bocsp.course_id = #{courseId}
+        GROUP BY bocsp.paper_id LIMIT 1
+    </select>
+
+    <select id="handoutHomework" resultType="com.mini.pojo.model.vo.pc.BmOjHandoutHomeworkVo">
+        SELECT bscg.class_grade_name,
+        bc.course_name,
+        bscg.course_type,
+        bcn.file_type,
+        bcn.file_id,
+        sf.file_url
+        FROM bm_stu_class_grade bscg
+        INNER JOIN bm_course bc ON bscg.class_grade_id = bc.class_grade_id
+        AND bc.del_flag = 1
+        INNER JOIN bm_course_notes bcn ON bc.id = bcn.course_id
+        AND bcn.del_flag = 1
+        INNER JOIN sys_file sf ON sf.id = bcn.file_id
+        AND sf.del_flag = 1
+        <where>
+            bscg.stu_id = #{query.stuId}
+            AND bscg.del_flag = 1
+            <if test="query.startTime != null">
+                AND bc.course_end_time >= #{query.startTime}
+            </if>
+            <if test="query.startTime != null">
+                AND bc.course_end_time &lt;= #{query.endTime}
+            </if>
+            <if test="query.courseFileType != null">
+                AND bcn.file_type = #{query.courseFileType}
+            </if>
+        </where>
+        ORDER BY bc.course_end_time DESC
+    </select>
+
+</mapper>

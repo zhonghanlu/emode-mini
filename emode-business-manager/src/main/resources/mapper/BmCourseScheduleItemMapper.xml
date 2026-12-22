@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.manager.mapper.BmCourseScheduleItemMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.model.dto.course.BmCourseScheduleItemDTO">
+        <id column="id" property="id"/>
+        <result column="range_start_time" property="rangeStartTime"/>
+        <result column="range_end_time" property="rangeEndTime"/>
+        <result column="cur_id" property="curId"/>
+        <result column="cur_name" property="curName"/>
+        <result column="cur_schedule_id" property="curScheduleId"/>
+        <result column="sort" property="sort"/>
+    </resultMap>
+
+    <update id="updateBatch">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE bm_course_schedule_item
+            <set>
+                <if test="item.rangeStartTime != null">
+                    range_start_time = #{item.rangeStartTime},
+                </if>
+                <if test="item.rangeEndTime != null">
+                    range_end_time = #{item.rangeEndTime},
+                </if>
+                <if test="item.curId != null">
+                    cur_id = #{item.curId},
+                </if>
+                <if test="item.curName != null">
+                    cur_name = #{item.curName},
+                </if>
+                <if test="item.curScheduleId != null">
+                    cur_schedule_id = #{item.curScheduleId},
+                </if>
+                <if test="item.sort != null">
+                    sort = #{item.sort},
+                </if>
+            </set>
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+    <select id="existsCourseScheduleItem" resultType="java.lang.Integer" parameterType="long">
+        SELECT COUNT(1)
+        FROM bm_course_schedule_item bcsi
+                 LEFT JOIN bm_course bc ON bcsi.cur_id = bc.id
+            AND bc.del_flag = 1
+        WHERE bcsi.del_flag = 1
+          AND bc.course_status IN ('wait_for_class','class_has_started')
+          AND bcsi.cur_schedule_id = #{id}
+    </select>
+
+</mapper>

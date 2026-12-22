@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.manager.mapper.BmWxBillMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.entity.operate.BmWxBill">
+        <id column="id" property="id"/>
+        <result column="trade_time" property="tradeTime"/>
+        <result column="app_id" property="appId"/>
+        <result column="mch_id" property="mchId"/>
+        <result column="transaction_id" property="transactionId"/>
+        <result column="out_trade_no" property="outTradeNo"/>
+        <result column="trade_state" property="tradeState"/>
+        <result column="product_name" property="productName"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="refund_amount" property="refundAmount"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="batchSave">
+        INSERT INTO bm_wx_bill (id,trade_time, app_id, mch_id, transaction_id, out_trade_no, trade_state, product_name,
+        total_amount, refund_amount, create_time) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id},#{item.tradeTime}, #{item.appId}, #{item.mchId}, #{item.transactionId}, #{item.outTradeNo},
+            #{item.tradeState}, #{item.productName}, #{item.totalAmount}, #{item.refundAmount}, #{item.createTime})
+        </foreach>
+    </insert>
+
+</mapper>

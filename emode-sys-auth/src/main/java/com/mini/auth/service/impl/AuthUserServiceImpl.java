@@ -14,13 +14,17 @@ import com.mini.auth.mapperstruct.AuthUserStructMapper;
 import com.mini.auth.model.dto.AuthUserDTO;
 import com.mini.auth.model.dto.AuthUserDetailDTO;
 import com.mini.auth.model.dto.AuthUserRoleDTO;
+import com.mini.auth.model.edit.AuthUserPasswordEdit;
 import com.mini.auth.model.query.AuthUserQuery;
 import com.mini.auth.service.IAuthUserService;
+import com.mini.common.constant.ErrorCodeConstant;
 import com.mini.common.constant.LastSql;
 import com.mini.common.enums.number.Delete;
 import com.mini.common.enums.str.UserType;
 import com.mini.common.exception.service.EModeServiceException;
 import com.mini.common.utils.LoginUtils;
+import com.mini.common.utils.SmCryptoUtil;
+import com.mini.common.utils.SmHutoolUtil;
 import com.mini.common.utils.mybatis.CommonMybatisUtil;
 import com.mini.common.utils.webmvc.IDGenerator;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +33,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.mini.common.constant.UserConstant.SUPER_ADMIN_PERMISSION;
 import static com.mini.common.constant.UserConstant.SUPER_ADMIN_ROLE;
@@ -49,23 +54,28 @@ public class AuthUserServiceImpl implements IAuthUserService {
     private final AuthUserRoleMapper authUserRoleMapper;
 
     @Override
-    public void insert(AuthUserDTO dto) {
+    public AuthUserDTO insert(AuthUserDTO dto) {
         AuthUser authUser = AuthUserStructMapper.INSTANCE.dto2Entity(dto);
 
         // 校验用户名是否重复
         checkExistUsername(authUser.getUsername());
 
-        authUser.setId(IDGenerator.next());
+        if (Objects.isNull(authUser.getId())) {
+            authUser.setId(IDGenerator.next());
+        }
+        authUser.setDelFlag(Delete.NO);
         int b = authUserMapper.insert(authUser);
         if (b <= 0) {
-            throw new EModeServiceException("插入失败");
+            throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "插入失败");
         }
+
+        return AuthUserStructMapper.INSTANCE.entity2Dto(authUser);
     }
 
     @Override
     public void del(long id) {
         if (id <= 0) {
-            throw new EModeServiceException("参数id有误，id:" + id);
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "参数id有误，id:" + id);
         }
 
         checkUserExist(id);
@@ -77,7 +87,7 @@ public class AuthUserServiceImpl implements IAuthUserService {
         int b1 = authUserMapper.update(updateWrapper);
 
         if (b1 <= 0) {
-            throw new EModeServiceException("刪除错误");
+            throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "刪除错误");
         }
     }
 
@@ -86,7 +96,7 @@ public class AuthUserServiceImpl implements IAuthUserService {
         AuthUser authUser = AuthUserStructMapper.INSTANCE.dto2Entity(dto);
         Long id = authUser.getId();
         if (Objects.isNull(id) || id <= 0) {
-            throw new EModeServiceException("参数id有误，id:" + id);
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "参数id有误，id:" + id);
         }
 
         checkUserExist(id);
@@ -94,7 +104,7 @@ public class AuthUserServiceImpl implements IAuthUserService {
         int b1 = authUserMapper.updateById(authUser);
 
         if (b1 <= 0) {
-            throw new EModeServiceException("更新错误");
+            throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "更新错误");
         }
     }
 
@@ -115,7 +125,7 @@ public class AuthUserServiceImpl implements IAuthUserService {
         // 检查修改用户是否存在
         AuthUser authUser = CommonMybatisUtil.getById(userId, authUserMapper);
         if (Objects.isNull(authUser)) {
-            throw new EModeServiceException("当前修改用户信息不存在");
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "当前修改用户信息不存在");
         }
 
         // 入库,检测之前的角色数据，删除，插入新的
@@ -133,7 +143,7 @@ public class AuthUserServiceImpl implements IAuthUserService {
                     .set(AuthUserRole::getDelFlag, Delete.YES);
             int b = authUserRoleMapper.update(wrapper2);
             if (b <= 0) {
-                throw new EModeServiceException("角色用户关联失败");
+                throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "角色用户关联失败");
             }
         }
 
@@ -144,7 +154,7 @@ public class AuthUserServiceImpl implements IAuthUserService {
             int b1 = authUserRoleMapper.batchInsert(authUserRoleList1);
 
             if (b1 <= 0) {
-                throw new EModeServiceException("角色用户关联插入失败");
+                throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "角色用户关联插入失败");
             }
         }
     }
@@ -169,7 +179,6 @@ public class AuthUserServiceImpl implements IAuthUserService {
 
     @Override
     public AuthUserDetailDTO getUserById(long id) {
-        checkUserExist(id);
         return authUserMapper.getUserById(id);
     }
 
@@ -206,13 +215,58 @@ public class AuthUserServiceImpl implements IAuthUserService {
         return roleList;
     }
 
+    @Override
+    public void updatePassword(AuthUserPasswordEdit edit) {
+        AuthUser authUser = CommonMybatisUtil.getById(edit.getId(), authUserMapper);
+        if (Objects.isNull(authUser)) {
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "当前用户数据不存在");
+        }
+
+        // 校验旧密码是否正确
+        String oldPassword = edit.getOldPassword();
+        if (!authUser.getPassword().equals(SmCryptoUtil.doHashValue(SmHutoolUtil.sm2DecryptStr(oldPassword)))) {
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "原密码错误");
+        }
+
+        // 校验新密码和确认密码是否一致
+        String newPassword = edit.getNewPassword();
+        String verifyPassword = edit.getVerifyPassword();
+        if (!SmHutoolUtil.sm2DecryptStr(newPassword).equals(SmHutoolUtil.sm2DecryptStr(verifyPassword))) {
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "新密码两次不一致");
+        }
+
+        authUser.setPassword(SmCryptoUtil.doHashValue(SmHutoolUtil.sm2DecryptStr(newPassword)));
+
+        int b = authUserMapper.updateById(authUser);
+
+        if (b <= 0) {
+            throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "修改密码错误");
+        }
+    }
+
+    @Override
+    public List<String> selectNameListByIdList(List<Long> receiveIdList) {
+        LambdaQueryWrapper<AuthUser> wrapper = Wrappers.lambdaQuery(AuthUser.class);
+        wrapper.in(AuthUser::getId, receiveIdList)
+                .eq(AuthUser::getDelFlag, Delete.NO);
+        return authUserMapper.selectList(wrapper).stream().map(AuthUser::getNickname).collect(Collectors.toList());
+    }
+
+    @Override
+    public void batchSave(List<AuthUser> authUserList) {
+        int b = authUserMapper.batchSave(authUserList);
+        if (b != authUserList.size()) {
+            throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "批量保存失败");
+        }
+    }
+
     /**
      * 校验用户id数据是否存在
      */
     private void checkUserExist(long id) {
         boolean b = CommonMybatisUtil.isExistById(id, authUserMapper);
         if (!b) {
-            throw new EModeServiceException("用户不存在,id:" + id);
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "用户不存在,id:" + id);
         }
     }
 
@@ -228,7 +282,7 @@ public class AuthUserServiceImpl implements IAuthUserService {
             authRoleList = authRoleMapper.selectList(wrapper);
 
             if (authRoleList.size() != roleIdList.size()) {
-                throw new EModeServiceException("当前角色id部分不存在");
+                throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "当前角色id部分不存在");
             }
         }
         return authRoleList;
@@ -264,7 +318,7 @@ public class AuthUserServiceImpl implements IAuthUserService {
                 .last(LastSql.LIMIT_ONE);
         AuthUser authUser1 = authUserMapper.selectOne(wrapper);
         if (Objects.nonNull(authUser1)) {
-            throw new EModeServiceException("当前用户名已经注册");
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "当前用户名已经注册");
         }
     }
 }

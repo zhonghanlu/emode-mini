@@ -3,6 +3,7 @@ package com.mini.common.enums.str;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.mini.common.enums.converter.StringEnum;
+import lombok.Getter;
 
 import java.util.Arrays;
 
@@ -10,6 +11,7 @@ import java.util.Arrays;
  * @author zhl
  * 是或否
  */
+@Getter
 public enum YesOrNo implements StringEnum {
 
     // 是
@@ -38,6 +40,5 @@ public enum YesOrNo implements StringEnum {
     public String getStringValue() {
         return value;
     }
-
 
 }

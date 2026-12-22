@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.pc.mapper.BmOjCourseStuPaperMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.entity.pc.BmOjCourseStuPaper">
+        <id column="id" property="id"/>
+        <result column="course_id" property="courseId"/>
+        <result column="stu_id" property="stuId"/>
+        <result column="paper_id" property="paperId"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <insert id="batchSave">
+        INSERT INTO bm_oj_course_stu_paper (id,course_id, stu_id, paper_id,
+        status,create_by,create_time,update_by,update_time,del_flag) VALUES
+        <foreach item="item" index="index" collection="list" separator=",">
+            (#{item.id},#{item.courseId}, #{item.stuId}, #{item.paperId}, #{item.status},
+            #{item.createBy},#{item.createTime},#{item.updateBy},#{item.updateTime},#{item.delFlag})
+        </foreach>
+    </insert>
+
+    <select id="selectByStudentIdAndTime" resultType="com.mini.pojo.model.dto.pc.BmOjCourseStuPaperDTO">
+        SELECT bocsp.create_time,
+               tpNum.num AS problemNum
+        FROM bm_oj_course_stu_paper bocsp
+                 LEFT JOIN (SELECT boti.tp_id, COUNT(boti.problem_id) AS num
+                            FROM bm_oj_tp_item boti
+                            GROUP BY boti.tp_id) AS tpNum
+                           ON bocsp.paper_id = tpNum.tp_id
+        WHERE bocsp.stu_id = #{studentId}
+          AND bocsp.create_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+
+    <select id="page" resultType="com.mini.pojo.model.vo.pc.BmOjHomeworkVo">
+        SELECT DISTINCT bocsp.course_id,
+        bc.course_name,
+        bocsp.paper_id,
+        botp.test_paper_name,
+        bocsp.create_time
+        FROM `bm_oj_course_stu_paper` bocsp
+        LEFT JOIN bm_course bc ON bocsp.course_id = bc.id
+        LEFT JOIN bm_oj_test_paper botp ON bocsp.paper_id = botp.id
+        <where>
+            <if test="query.courseName != null and query.courseName !=''">
+                AND bc.course_name LIKE CONCAT('%', #{query.courseName}, '%')
+            </if>
+            <if test="query.paperName != null and query.paperName !=''">
+                AND botp.test_paper_name LIKE CONCAT('%', #{query.paperName}, '%')
+            </if>
+        </where>
+        ORDER BY bocsp.create_time DESC
+    </select>
+
+</mapper>

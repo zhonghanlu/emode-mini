@@ -1,10 +1,17 @@
 package com.mini.common.utils.http;
 
+import com.mini.common.constant.ErrorCodeConstant;
+import com.mini.common.exception.service.EModeServiceException;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import javax.servlet.ServletInputStream;
 import javax.servlet.http.HttpServletRequest;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Objects;
@@ -66,4 +73,47 @@ public class ServletUtil {
         }
         return ip;
     }
+
+    /**
+     * 读取请求数据流
+     *
+     * @param request
+     * @return
+     */
+    public static String getRequestBody(HttpServletRequest request) {
+        StringBuffer sb = new StringBuffer();
+        try (ServletInputStream inputStream = request.getInputStream();
+             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
+        ) {
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                sb.append(line);
+            }
+
+        } catch (IOException e) {
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "读取数据流异常:{}" + e.getMessage());
+        }
+        return sb.toString();
+    }
+
+    public String getStringByInputStream(InputStream inputStream) {
+        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream));
+        try {
+            StringBuilder result = new StringBuilder();
+            String line;
+            while ((line = bufferedReader.readLine()) != null) {
+                result.append(line);
+            }
+            return result.toString();
+        } catch (Exception e) {
+            try {
+                inputStream.close();
+                bufferedReader.close();
+            } catch (Exception e1) {
+            }
+        }
+        return null;
+    }
+
 }

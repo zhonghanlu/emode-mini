@@ -1,0 +1,58 @@
+1.访问官方
+	https://www.minio.org.cn/docs/minio/linux/index.html
+
+2.下载最新稳定版本
+	wget https://dl.min.io/server/minio/release/linux-amd64/archive/minio-20250422221226.0.0-1.x86_64.rpm -O minio.rpm
+
+3.安装
+	rpm -ivh minio.rpm
+
+4.minio --version
+
+5.which minio  # 输出 /usr/local/bin/minio
+
+6.配置minio启动配置
+	sudo vim /etc/systemd/system/minio.service
+
+
+[Unit]
+Description=MinIO Object Storage
+Wants=network-online.target
+After=network-online.target # 网络就绪后再启动
+
+[Service]
+User=root  
+Group=root
+EnvironmentFile=/usr/local/minio/minio_env # 环境变量配置文件
+# 启动命令：API端口9000，Web控制台端口9001，数据目录/usr/local/minio/data
+ExecStart=/usr/local/bin/minio server /usr/local/minio/data \
+ --console-address ":9001" \
+ --address ":9000"
+Restart=always  # 进程退出后自动重启
+RestartSec=5 # 重启间隔5秒
+LimitNOFILE=65536 # 提高文件句柄限制（避免高并发报错）
+
+[Install]
+WantedBy=multi-user.target # 多用户模式下生效
+
+
+7.minio_env
+	# MinIO管理员账号（自定义，如admin或者minio）
+	MINIO_ROOT_USER=qzbm_minio
+	# MinIO管理员密码（自定义）
+	MINIO_ROOT_PASSWORD=qzbm_minio_123.
+	# 数据目录（与服务文件中一致）
+	MINIO_VOLUMES="/usr/local/minio/data"
+
+8.验证
+# 1. 重新加载systemd配置（让服务文件生效）
+sudo systemctl daemon-reload
+
+# 2. 启动MinIO服务
+sudo systemctl start minio
+
+# 3. 设置开机自启
+sudo systemctl enable minio
+
+# 4. 查看服务状态（显示 active (running) 即成功）
+sudo systemctl status minio

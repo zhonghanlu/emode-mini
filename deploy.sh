@@ -1,5 +1,4 @@
-#!/bin
-
+#!/bin/bash
 ## service name
 SERVICE_ROOT=$(dirname $(dirname "$PWD"))
 SERVICE_DIR=$(cd $(dirname $0); pwd)
@@ -10,7 +9,16 @@ PID=$SERVICE_NAME\.pid
 cd $SERVICE_DIR
 
 start(){
-          nohup java -Xms256m -Xmx512m -XX:PermSize=256m -XX:MaxPermSize=4096m -jar $JAR_NAME > $SERVICE_NAME.log 2>&1 &
+          nohup java -Xms512m -Xmx1024m \
+                     -XX:MetaspaceSize=128m \
+                     -XX:MaxMetaspaceSize=256m \
+                     -XX:+UseConcMarkSweepGC \
+                     -XX:CMSInitiatingOccupancyFraction=70 \
+                     -XX:+HeapDumpOnOutOfMemoryError \
+                     -XX:HeapDumpPath=./heapdump.hprof \
+                     -Xloggc:./gc.log \
+                     -XX:+PrintGCDetails \
+                     -jar $JAR_NAME > /dev/null 2>&1 &
           echo $! > $SERVICE_DIR/$PID
           echo "=== start $SERVICE_NAME"
 }

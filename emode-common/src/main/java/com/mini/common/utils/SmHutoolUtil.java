@@ -3,6 +3,8 @@ package com.mini.common.utils;
 import cn.hutool.crypto.SmUtil;
 import cn.hutool.crypto.asymmetric.KeyType;
 import cn.hutool.crypto.asymmetric.SM2;
+import com.mini.common.constant.ErrorCodeConstant;
+import com.mini.common.exception.service.EModeServiceException;
 
 /**
  * @author zhl
@@ -41,7 +43,13 @@ public class SmHutoolUtil {
      */
     public static String sm2DecryptStr(String cipherText) {
         cipherText = EXTRA_STR + cipherText;
-        return sm2.decryptStr(cipherText, KeyType.PrivateKey);
+        String decryptStr = "";
+        try {
+            decryptStr = sm2.decryptStr(cipherText, KeyType.PrivateKey);
+        } catch (Exception e) {
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "解密异常，请传入正确密文");
+        }
+        return decryptStr;
     }
 
 

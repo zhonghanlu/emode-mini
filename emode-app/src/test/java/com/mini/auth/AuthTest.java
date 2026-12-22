@@ -3,7 +3,6 @@ package com.mini.auth;
 import com.mini.biz.auth.SysUserBiz;
 import com.mini.web.ModeApplication;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
@@ -18,21 +17,4 @@ class AuthTest {
 
     @Resource
     SysUserBiz sysUserBiz;
-
-    @Test
-    void test1() {
-    }
-
-    @Test
-    void test2() {
-    }
-
-    @Test
-    void test3() {
-    }
-
-    @Test
-    void test4() {
-    }
-
 }

@@ -7,7 +7,9 @@
         <id column="id" property="id"/>
         <result column="username" property="username"/>
         <result column="nickname" property="nickname"/>
+        <result column="avatarId" property="avatarId"/>
         <result column="avatarUrl" property="avatarUrl"/>
+        <result column="phone" property="phone"/>
         <result column="user_type" property="userType"/>
         <result column="sex" property="sex"/>
 
@@ -21,6 +23,7 @@
             <id column="permissionId" property="id"/>
             <result column="parent_id" property="parentId"/>
             <result column="menu_name" property="menuName"/>
+            <result column="menu_path" property="menuPath"/>
             <result column="menu_url" property="menuUrl"/>
             <result column="permissions" property="permissions"/>
             <result column="menu_type" property="menuType"/>
@@ -28,11 +31,38 @@
             <result column="sort" property="sort"/>
         </collection>
 
+        <collection property="permissionList" ofType="string">
+            <result column="permissions"/>
+        </collection>
+
+        <collection property="roleList" ofType="string">
+            <result column="role_code"/>
+        </collection>
     </resultMap>
 
+    <insert id="batchSave">
+        INSERT INTO auth_user(id, username,password, nickname, sex,avatar_id, phone, user_type, create_time,
+        create_by, update_by,update_time,del_flag)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.username}, #{item.password}, #{item.nickname}, #{item.sex},#{item.avatarId},
+            #{item.phone}, #{item.userType},
+            #{item.createTime},#{item.createBy},#{item.updateBy},#{item.updateTime},#{item.delFlag})
+        </foreach>
+    </insert>
+
     <select id="selectPage" resultType="com.mini.auth.model.dto.AuthUserDTO">
-        SELECT *
-        FROM auth_user
+        SELECT
+        au.id,
+        sf.id AS avatarId,
+        sf.file_url AS avatarUrl,
+        au.username,
+        au.nickname,
+        au.sex,
+        au.phone,
+        au.user_type
+        FROM auth_user au
+        LEFT JOIN sys_file sf ON au.avatar_id = sf.id
         <where>
             <if test="query.username != null and query.username != ''">
                 AND username LIKE CONCAT('%', #{query.username}, '%')
@@ -49,6 +79,8 @@
                au.nickname,
                au.user_type,
                au.sex,
+               au.phone,
+               sf.id       AS avatarId,
                sf.file_url AS avatarUrl,
                ar.id       AS roleId,
                ar.role_name,
@@ -56,6 +88,7 @@
                ap.id       AS permissionId,
                ap.parent_id,
                ap.menu_name,
+               ap.menu_path,
                ap.menu_url,
                ap.permissions,
                ap.menu_type,
@@ -66,7 +99,7 @@
                  LEFT JOIN auth_role ar ON aur.role_id = ar.id AND ar.del_flag = 1
                  LEFT JOIN auth_role_permission arp ON ar.id = arp.role_id AND arp.del_flag = 1
                  LEFT JOIN auth_permission ap ON arp.permission_id = ap.id AND ap.del_flag = 1
-                 LEFT JOIN sys_file sf ON au.avatar = sf.id
+                 LEFT JOIN sys_file sf ON au.avatar_id = sf.id
         WHERE au.id = ${id}
           AND au.del_flag = 1
     </select>
@@ -84,7 +117,7 @@
         FROM auth_user au
                  LEFT JOIN auth_user_role aur ON au.id = aur.user_id AND aur.del_flag = 1
                  LEFT JOIN auth_role ar ON aur.role_id = ar.id AND ar.del_flag = 1
-                 LEFT JOIN sys_file sf ON au.avatar = sf.id
+                 LEFT JOIN sys_file sf ON au.avatar_id = sf.id
         WHERE au.id = ${id}
           AND au.del_flag = 1
     </select>
@@ -99,22 +132,26 @@
                ap.id       AS permissionId,
                ap.parent_id,
                ap.menu_name,
+               ap.menu_path,
                ap.menu_url,
                ap.permissions,
                ap.menu_type,
                ap.icon,
-               ap.sort
+               ap.sort,
+               -- 这参数为了偷懒不想写resultMap
+               ar.role_code
         FROM auth_user au
                  LEFT JOIN auth_user_role aur ON au.id = aur.user_id AND aur.del_flag = 1
                  LEFT JOIN auth_role ar ON aur.role_id = ar.id AND ar.del_flag = 1
                  LEFT JOIN auth_role_permission arp ON ar.id = arp.role_id AND arp.del_flag = 1
                  LEFT JOIN auth_permission ap ON arp.permission_id = ap.id AND ap.del_flag = 1
-                 LEFT JOIN sys_file sf ON au.avatar = sf.id
+                 LEFT JOIN sys_file sf ON au.avatar_id = sf.id
         WHERE au.id = ${id}
           AND au.del_flag = 1
+        ORDER BY ap.sort
     </select>
 
-    <select id="getUserById" resultMap="rolePermissionMap">
+    <select id="getUserById" resultType="com.mini.auth.model.dto.AuthUserDetailDTO">
         SELECT au.id,
                au.username,
                au.nickname,
@@ -123,7 +160,7 @@
                sf.file_url AS avatarUrl
         FROM auth_user au
                  LEFT JOIN auth_user_role aur ON au.id = aur.user_id
-                 LEFT JOIN sys_file sf ON au.avatar = sf.id
+                 LEFT JOIN sys_file sf ON au.avatar_id = sf.id
         WHERE au.id = ${id}
           AND au.del_flag = 1
     </select>

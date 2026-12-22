@@ -5,11 +5,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.mini.auth.mapperstruct.AuthPermissionStructMapper;
 import com.mini.auth.mapperstruct.AuthUserRoleStructMapper;
 import com.mini.auth.mapperstruct.AuthUserStructMapper;
-import com.mini.auth.model.dto.AuthPermissionDTO;
-import com.mini.auth.model.dto.AuthUserDTO;
-import com.mini.auth.model.dto.AuthUserDetailDTO;
-import com.mini.auth.model.dto.AuthUserRoleDTO;
+import com.mini.auth.model.dto.*;
 import com.mini.auth.model.edit.AuthUserEdit;
+import com.mini.auth.model.edit.AuthUserPasswordEdit;
 import com.mini.auth.model.query.AuthUserQuery;
 import com.mini.auth.model.request.AuthLoginRequest;
 import com.mini.auth.model.request.AuthRegisterRequest;
@@ -19,9 +17,11 @@ import com.mini.auth.model.vo.AuthUserDetailRouterVo;
 import com.mini.auth.model.vo.AuthUserDetailVo;
 import com.mini.auth.model.vo.AuthUserVo;
 import com.mini.auth.service.IAuthPermissionService;
+import com.mini.auth.service.IAuthRoleService;
 import com.mini.auth.service.IAuthUserService;
 import com.mini.base.model.dto.SysLoginOptDTO;
 import com.mini.base.service.ISysLoginOptService;
+import com.mini.common.constant.ErrorCodeConstant;
 import com.mini.common.constant.LoginConstant;
 import com.mini.common.constant.RedisConstant;
 import com.mini.common.constant.UserConstant;
@@ -39,8 +39,11 @@ import com.mini.common.utils.TreeUtils;
 import com.mini.common.utils.http.ServletUtil;
 import com.mini.common.utils.redis.RedisUtils;
 import com.mini.core.config.properties.CaptchaProperties;
+import com.mini.pc.service.BmOjUserService;
+import com.mini.pojo.entity.pc.BmUserOj;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -48,6 +51,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * @author zhl
@@ -65,6 +69,10 @@ public class SysUserBiz {
     private final ISysLoginOptService asyncLoginOptService;
 
     private final IAuthPermissionService authPermissionService;
+
+    private final IAuthRoleService authRoleService;
+
+    private final BmOjUserService bmOjUserService;
 
     /**
      * 新增用户
@@ -84,8 +92,23 @@ public class SysUserBiz {
      */
     @Transactional(rollbackFor = Exception.class)
     public void update(AuthUserEdit edit) {
+        if (LoginUtils.isSuperAdmin(edit.getId())) {
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "超级管理员不可修改");
+        }
+
         AuthUserDTO authUserDTO = AuthUserStructMapper.INSTANCE.edit2Dto(edit);
         authUserService.update(authUserDTO);
+        // 关联角色
+        if (CollectionUtils.isNotEmpty(edit.getRoleList())) {
+            AuthUserRoleDTO authUserRoleDTO = new AuthUserRoleDTO();
+            authUserRoleDTO.setId(edit.getId());
+
+            List<String> roleCodeList = edit.getRoleList();
+            List<AuthRoleDTO> authRoleDTOList = authRoleService.getRoleByCodeList(roleCodeList);
+            List<Long> roleIdList = authRoleDTOList.stream().map(AuthRoleDTO::getId).collect(Collectors.toList());
+            authUserRoleDTO.setRoleIdList(roleIdList);
+            authUserService.relationUserAndRole(authUserRoleDTO);
+        }
     }
 
     /**
@@ -101,6 +124,9 @@ public class SysUserBiz {
      */
     @Transactional(rollbackFor = Exception.class)
     public void relationUserRole(AuthUserRoleRequest request) {
+        if (LoginUtils.isSuperAdmin(request.getId())) {
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "超级管理员不可修改");
+        }
         AuthUserRoleDTO authUserRoleDTO = AuthUserRoleStructMapper.INSTANCE.req2Dto(request);
         authUserService.relationUserAndRole(authUserRoleDTO);
     }
@@ -109,7 +135,6 @@ public class SysUserBiz {
      * 根据查询类型查询用户详细信息
      */
     public AuthUserDetailVo getUserRolePermissionById(long id, UserQueryType type) {
-        LoginUser loginUser = LoginUtils.getLoginUser();
         AuthUserDetailDTO authUserDetailDTO = new AuthUserDetailDTO();
         switch (type) {
             case ALL:
@@ -127,10 +152,7 @@ public class SysUserBiz {
             default:
                 break;
         }
-        AuthUserDetailVo authUserDetailVo = AuthUserStructMapper.INSTANCE.dtoDetail2Vo(authUserDetailDTO);
-        authUserDetailVo.setPermissionList(loginUser.getMenuPermission());
-        authUserDetailVo.setRoleList(loginUser.getRolePermission());
-        return authUserDetailVo;
+        return AuthUserStructMapper.INSTANCE.dtoDetail2Vo(authUserDetailDTO);
     }
 
     /**
@@ -139,13 +161,13 @@ public class SysUserBiz {
     public LoginModel login(AuthLoginRequest request) {
 
         if (UserType.MINI.equals(request.getUserType())) {
-            throw new EModeServiceException("请键入PC端类型");
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "请键入PC端类型");
         }
 
         // 校验验证码
         if (captchaProperties.isEnabled()) {
             if (Objects.isNull(request.getUuid()) || StringUtils.isBlank(request.getCode())) {
-                throw new EModeServiceException("验证码不能为空");
+                throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "验证码不能为空");
             }
             checkCaptcha(request.getCode(), request.getUuid());
         }
@@ -154,7 +176,7 @@ public class SysUserBiz {
         AuthUserDTO authUserDTO = authUserService.getUserByUsernameAndUserType(request.getUsername(), request.getUserType());
 
         if (Objects.isNull(authUserDTO)) {
-            throw new EModeServiceException("当前登录用户不存在本系统，请先前往注册");
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "当前登录用户不存在本系统，请先前往注册");
         }
 
         // 校验账户密码  sm2解密之后再进行hash，一致则为相同
@@ -166,12 +188,19 @@ public class SysUserBiz {
                     .optMsg(LoginConstant.ACCOUNT_PASSWORD_ERROR)
                     .build();
             asyncLoginOptService.addLoginOptInfo(dto);
-            throw new EModeServiceException("密码错误");
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "密码错误");
         }
 
         // 执行登录逻辑
         LoginUser loginUser = new LoginUser();
         loginUser.setUserId(authUserDTO.getId());
+        if (UserType.PC.equals(request.getUserType())) {
+            BmUserOj bmUserOj = bmOjUserService.selectByUserId(authUserDTO.getId());
+            if (Objects.isNull(bmUserOj)) {
+                throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "当前用户未绑定学生账户");
+            }
+            loginUser.setStudentId(bmUserOj.getStuId());
+        }
         loginUser.setUsername(authUserDTO.getUsername());
         loginUser.setUserType(request.getUserType());
         loginUser.setMenuPermission(authUserService.getUserPermissionByIdForSet(authUserDTO.getId()));
@@ -206,10 +235,10 @@ public class SysUserBiz {
                 Objects.nonNull(RedisUtils.getCacheObject(redisKey)) ? RedisUtils.getCacheObject(redisKey) : ""
         );
         if (StringUtils.isBlank(cacheCode)) {
-            throw new EModeServiceException("验证码已失效");
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "验证码已失效");
         }
         if (ObjectUtils.notEqual(cacheCode, code)) {
-            throw new EModeServiceException("验证码有误");
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "验证码有误");
         }
     }
 
@@ -259,7 +288,7 @@ public class SysUserBiz {
     public void register(AuthRegisterRequest request) {
 
         if (UserType.MINI.equals(request.getUserType())) {
-            throw new EModeServiceException("暂不支持小程序注册");
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "暂不支持小程序注册");
         }
 
         AuthUserDTO authUserDTO = AuthUserStructMapper.INSTANCE.reqRegister2Dto(request);
@@ -283,5 +312,12 @@ public class SysUserBiz {
             authUserDetailRouterVoList = AuthPermissionStructMapper.INSTANCE.dtoList2RouterVoList(authPermissionDTOList);
         }
         return TreeUtils.build(authUserDetailRouterVoList);
+    }
+
+    /**
+     * 修改密码
+     */
+    public void updatePassword(AuthUserPasswordEdit edit) {
+        authUserService.updatePassword(edit);
     }
 }

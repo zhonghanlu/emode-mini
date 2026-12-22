@@ -1,12 +1,15 @@
 package com.mini.auth.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.mini.auth.entity.AuthUser;
 import com.mini.auth.model.dto.AuthUserDTO;
 import com.mini.auth.model.dto.AuthUserDetailDTO;
 import com.mini.auth.model.dto.AuthUserRoleDTO;
+import com.mini.auth.model.edit.AuthUserPasswordEdit;
 import com.mini.auth.model.query.AuthUserQuery;
 import com.mini.common.enums.str.UserType;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -18,7 +21,7 @@ public interface IAuthUserService {
     /**
      * 插入
      */
-    void insert(AuthUserDTO authUserDTO);
+    AuthUserDTO insert(AuthUserDTO authUserDTO);
 
     /**
      * 删除
@@ -74,4 +77,19 @@ public interface IAuthUserService {
      * 根据id查询用户所有角色
      */
     Set<String> getUserRoleByIdForSet(long id);
+
+    /**
+     * 更新密码
+     */
+    void updatePassword(AuthUserPasswordEdit edit);
+
+    /**
+     * 根据id列表查询用户名称列表
+     */
+    List<String> selectNameListByIdList(List<Long> receiveIdList);
+
+    /**
+     * 批量保存用户
+     */
+    void batchSave(List<AuthUser> authUserList);
 }

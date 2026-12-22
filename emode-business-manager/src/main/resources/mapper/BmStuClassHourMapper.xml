@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.manager.mapper.BmStuClassHourMapper">
+
+    <select id="classHourCount" resultType="int">
+        SELECT IFNULL(SUM(bsch.class_hour),0)
+        FROM bm_stu_class_hour bsch
+    </select>
+
+
+    <select id="classHourPageForReport" resultType="com.mini.pojo.model.vo.operate.BmClassHourReportDetailVo">
+        SELECT
+        bscch.stu_id,
+        bscch.stu_name,
+        -bscch.consume_class_hour AS classHour,
+        bscch.class_hour_type AS courseType,
+        bscch.cur_name AS classHourHandler,
+        bscch.create_time AS handlerTime
+        FROM
+        bm_stu_consume_class_hour bscch
+        WHERE bscch.del_flag = 1
+        <if test="query.courseType != null">
+            AND bscch.class_hour_type = #{query.courseType}
+        </if>
+        <if test="query.startTime != null">
+            AND bscch.create_time >= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            AND bscch.create_time &lt;= #{query.endTime}
+        </if>
+
+        UNION ALL
+
+        SELECT
+        bhc.stu_id,
+        bhc.stu_name,
+        SUM(bp.product_hour) AS classHour,
+        bp.course_type AS courseType,
+        bp.product_name AS classHourHandler,
+        bhc.consume_time AS handlerTime
+        FROM
+        bm_handler_class bhc
+        LEFT JOIN bm_handler_class_order_relation bhcor ON bhc.id = bhcor.handler_class_id AND bhcor.order_type =
+        "simple"
+        INNER JOIN bm_order bo ON bhcor.cur_order_id = bo.id
+        LEFT JOIN bm_order_item boi ON bo.id = boi.order_id
+        LEFT JOIN bm_product bp ON boi.product_id = bp.id
+        WHERE bhc.del_flag = 1
+        AND bhc.handler_class_status = 'handler_class_ed'
+        <if test="query.courseType != null">
+            AND bp.course_type = #{query.courseType}
+        </if>
+        <if test="query.startTime != null">
+            AND bhc.consume_time >= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            AND bhc.consume_time &lt;= #{query.endTime}
+        </if>
+        GROUP BY
+        bhc.stu_id,
+        bhc.stu_name,
+        bp.product_hour,
+        bp.course_type,
+        bp.product_name,
+        bhc.consume_time
+
+        UNION ALL
+
+        SELECT
+        bhc.stu_id,
+        bhc.stu_name,
+        SUM(bp.product_hour) AS classHour,
+        bp.course_type AS courseType,
+        bp.product_name AS classHourHandler,
+        bhc.consume_time AS handlerTime
+        FROM
+        bm_handler_class bhc
+        LEFT JOIN bm_handler_class_order_relation bhcor ON bhc.id = bhcor.handler_class_id AND bhcor.order_type =
+        "patch"
+        INNER JOIN bm_patch_order bpo ON bhcor.cur_order_id = bpo.id
+        LEFT JOIN bm_product bp ON bpo.patch_product_id = bp.id
+        WHERE bhc.del_flag = 1
+        AND bhc.handler_class_status = 'handler_class_ed'
+        <if test="query.courseType != null">
+            AND bp.course_type = #{query.courseType}
+        </if>
+        <if test="query.startTime != null">
+            AND bhc.consume_time >= #{query.startTime}
+        </if>
+        <if test="query.endTime != null">
+            AND bhc.consume_time &lt;= #{query.endTime}
+        </if>
+        GROUP BY
+        bhc.stu_id,
+        bhc.stu_name,
+        bp.product_hour,
+        bp.course_type,
+        bp.product_name,
+        bhc.consume_time
+        ORDER BY handlerTime DESC
+    </select>
+</mapper>

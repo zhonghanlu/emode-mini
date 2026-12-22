@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.oj.mapper.BmOjLanguageMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.entity.pc.BmOjLanguage">
+        <id column="id" property="id" />
+        <result column="language" property="language" />
+        <result column="compile_args" property="compileArgs" />
+        <result column="run_args" property="runArgs" />
+        <result column="compile_env" property="compileEnv" />
+        <result column="run_env" property="runEnv" />
+        <result column="compile_copy_in" property="compileCopyIn" />
+        <result column="run_copy_in" property="runCopyIn" />
+        <result column="copy_out_cached" property="copyOutCached" />
+        <result column="template" property="template" />
+        <result column="sort" property="sort" />
+    </resultMap>
+
+</mapper>

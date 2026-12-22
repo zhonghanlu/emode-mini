@@ -1,0 +1,31 @@
+1.mkdir java
+
+2.chmod 777 java
+
+3.yum search java|grep jdk
+
+4.uname -m #判断当前机器架构
+  getconf LONG_BIT #判断系统位数
+
+5.官网下载jdk
+https://www.oracle.com/cn/java/technologies/downloads/#java8
+账户：1420865757@qq.com
+密码：ZHLwaiting1009.
+
+6.上传到指定目录
+jdk-8u471-linux-x64.tar.gz
+
+7.解压 tar -zxvf jdk压缩包
+
+8.vim /etc/profile
+
+export JAVA_HOME=/usr/local/java/jdk1.8.0_471
+export PATH=$JAVA_HOME/bin:$PATH
+export CLASSPATH=.:$java_home/lib/dt.jar:$JAVA_HOME/lib/tools.jar
+
+9.source /etc/profile
+
+10.验证
+java -version
+
+javac

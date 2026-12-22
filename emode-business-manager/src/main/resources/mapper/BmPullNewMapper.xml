@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.manager.mapper.BmPullNewMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.model.dto.operate.BmPullNewDTO">
+        <id column="id" property="id"/>
+        <result column="source_patriarch_id" property="sourcePatriarchId"/>
+        <result column="source_patriarch_name" property="sourcePatriarchName"/>
+        <result column="invitation_code" property="invitationCode"/>
+        <result column="new_patriarch_id" property="newPatriarchId"/>
+        <result column="new_patriarch_name" property="newPatriarchName"/>
+        <result column="reward" property="reward"/>
+        <result column="reason" property="reason"/>
+    </resultMap>
+
+    <select id="page" resultMap="BaseResultMap">
+        SELECT
+        bpn.id,
+        bpn.source_patriarch_id,
+        bpn.source_patriarch_name,
+        bpn.invitation_code,
+        bpn.new_patriarch_id,
+        bpn.new_patriarch_name,
+        bpn.reward,
+        bpn.reason
+        FROM bm_pull_new bpn
+        <where>
+            bpn.del_flag = 1
+            <if test="query.sourcePatriarchName != null and query.sourcePatriarchName != ''">
+                AND bpn.source_patriarch_name LIKE CONCAT('%',#{query.sourcePatriarchName},'%')
+            </if>
+            <if test="query.invitationCode != null and query.invitationCode != ''">
+                AND bpn.invitation_code LIKE CONCAT('%',#{query.invitationCode},'%')
+            </if>
+            <if test="query.newPatriarchName != null and query.newPatriarchName != ''">
+                AND bpn.new_patriarch_name LIKE CONCAT('%',#{query.newPatriarchName},'%')
+            </if>
+        </where>
+    </select>
+
+    <select id="pullNewPage" resultType="com.mini.pojo.model.vo.business.BmPullNewSelfItemVo">
+        SELECT bpn.id,
+               bpn.new_patriarch_id,
+               bp.pat_name AS newPatriarchName,
+               sf.file_url AS avatarUrl,
+               bpn.reward,
+               bpn.reason
+        FROM bm_pull_new bpn
+                 LEFT JOIN bm_patriarch bp ON bp.id = bpn.new_patriarch_id
+                 LEFT JOIN sys_file sf ON sf.id = bp.pat_avatar_id
+        WHERE bpn.del_flag = 1
+          AND bpn.source_patriarch_id = #{patriarchId}
+    </select>
+
+    <select id="pullNewTotal" resultType="com.mini.pojo.model.vo.business.BmPullNewSelfVo">
+        SELECT
+            source_patriarch_id AS id,
+            SUM(reward) AS totalPullAmount,
+            COUNT(1) AS totalPullNum
+        FROM bm_pull_new
+        WHERE del_flag = 1
+          AND source_patriarch_id = #{patriarchId}
+        GROUP BY source_patriarch_id
+    </select>
+
+</mapper>

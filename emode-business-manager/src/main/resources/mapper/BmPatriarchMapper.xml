@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mini.manager.mapper.BmPatriarchMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.mini.pojo.model.dto.org.BmPatriarchDTO">
+        <id column="id" property="id"/>
+        <result column="pat_avatar_id" property="patAvatarId"/>
+        <result column="pat_name" property="patName"/>
+        <result column="pat_phone" property="patPhone"/>
+        <result column="pat_wx" property="patWx"/>
+        <result column="pat_address" property="patAddress"/>
+        <result column="patAvatarUrl" property="patAvatarUrl"/>
+        <result column="pull_amount" property="pullAmount"/>
+    </resultMap>
+
+    <select id="page" resultMap="BaseResultMap">
+        SELECT bp.id,
+        bp.pat_avatar_id,
+        sf.file_url AS patAvatarUrl,
+        bp.pat_name,
+        bp.pat_phone,
+        bp.pat_wx,
+        bp.pat_address,
+        bp.pull_amount
+        FROM bm_patriarch bp
+        LEFT JOIN sys_file sf ON bp.pat_avatar_id = sf.id AND sf.del_flag = 1
+        <where>
+            bp.del_flag = 1
+            <if test="query.patName != null and query.patName != '' ">
+                AND bp.pat_name LIKE CONCAT('%',#{query.patName},'%')
+            </if>
+            <if test="query.patPhone != null and query.patPhone != '' ">
+                AND bp.pat_phone LIKE CONCAT('%',#{query.patPhone},'%')
+            </if>
+        </where>
+        ORDER BY bp.create_time DESC
+    </select>
+
+    <resultMap id="BmPatriarchStuInfoVoResultMap" type="com.mini.pojo.model.vo.business.BmPatriarchStuInfoVo">
+        <id column="stuId" property="stuId"/>
+        <result column="stuName" property="stuName"/>
+        <result column="stuAvatarId" property="stuAvatarId"/>
+        <result column="stuAvatarUrl" property="stuAvatarUrl"/>
+        <result column="classGradeName" property="classGradeName"/>
+        <collection property="classIngInfoList"
+                    ofType="com.mini.pojo.model.vo.business.ClassIngInfoVo">
+            <id column="coursePicId" property="coursePicId"/>
+            <result column="coursePicUrl" property="coursePicUrl"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectMyChildInfo" resultMap="BmPatriarchStuInfoVoResultMap">
+        SELECT
+            bs.id AS stuId,
+            bs.stu_name AS stuName,
+            bs.stu_avatar_id AS stuAvatarId,
+            sf_avatar.file_url AS stuAvatarUrl,
+            bscg.class_grade_name AS classGradeName,
+            sf_course.id AS coursePicId,
+            sf_course.file_url AS coursePicUrl
+        FROM
+            bm_pat_stu_relation bpsr
+                LEFT JOIN bm_student bs ON bpsr.student_id = bs.id AND bs.del_flag = 1
+                LEFT JOIN sys_file sf_avatar ON bs.stu_avatar_id = sf_avatar.id
+                LEFT JOIN bm_stu_class_grade bscg ON bpsr.student_id = bscg.stu_id AND bscg.del_flag = 1
+                LEFT JOIN (
+                SELECT
+                    class_grade_id,
+                    id AS latest_course_id,
+                    ROW_NUMBER() OVER (PARTITION BY class_grade_id ORDER BY course_end_time DESC) as rn
+                FROM bm_course
+                WHERE del_flag = 1 AND course_status = 'class_has_end'
+            ) latest_course ON bscg.class_grade_id = latest_course.class_grade_id AND latest_course.rn = 1
+                LEFT JOIN bm_course bc ON latest_course.latest_course_id = bc.id AND bc.del_flag = 1
+                LEFT JOIN bm_course_stu_pic bcsp ON latest_course.latest_course_id = bcsp.course_id
+                AND bpsr.student_id = bcsp.stu_id
+                AND bcsp.del_flag = 1
+                LEFT JOIN sys_file sf_course ON bcsp.pic_id = sf_course.id
+        WHERE
+            bpsr.patriarch_id = #{patriarchId}
+    </select>
+    <select id="patStuInfo" resultType="com.mini.pojo.model.vo.business.BmPatriarchStuBaseInfo"
+            parameterType="java.lang.Long">
+        SELECT bs.id       AS stuId,
+               bs.stu_name AS stuName,
+               sf.file_url AS stuAvatarUrl
+        FROM bm_pat_stu_relation bpsr
+                 LEFT JOIN bm_student bs ON bpsr.student_id = bs.id AND bs.del_flag = 1
+                 LEFT JOIN sys_file sf ON bs.stu_avatar_id = sf.id
+        WHERE bpsr.patriarch_id = #{patriarchId}
+          AND bpsr.del_flag = 1
+    </select>
+    <select id="patProfileStuInfo" resultType="com.mini.pojo.model.vo.business.BmPatriarchStuProfileInfo"
+            parameterType="java.lang.Long">
+        SELECT bs.id                AS stuId,
+               bs.stu_name          AS stuName,
+               bs.stu_sex           AS stuSex,
+               bs.stu_birth         AS stuBirth,
+               bs.stu_cur_school_id AS stuCurSchoolId,
+               bs.stu_cur_school    AS stuCurSchool,
+               bs.stu_cur_grade_id  AS stuCurGradeId,
+               bs.stu_cur_grade     AS stuCurGrade,
+               bs.stu_avatar_id     AS stuAvatarId,
+               sf.file_url          AS stuAvatarUrl
+        FROM bm_pat_stu_relation bpsr
+                 LEFT JOIN bm_student bs ON bpsr.student_id = bs.id AND bs.del_flag = 1
+                 LEFT JOIN sys_file sf ON bs.stu_avatar_id = sf.id
+        WHERE bpsr.patriarch_id = #{patriarchId}
+          AND bpsr.del_flag = 1
+    </select>
+
+    <select id="courseProfileInfo" resultType="com.mini.pojo.model.vo.business.BmCourseProfileVo">
+        SELECT bs.id                                                             AS stuId,
+               bs.stu_name                                                       AS stuName,
+               sf.file_url                                                       AS stuAvatarUrl,
+               bsch.class_hour_type                                              AS courseType,
+               CASE
+                   WHEN bsch.class_hour_type = 'python' THEN
+                       'Python程序设计'
+                   WHEN bsch.class_hour_type = 'cpp' THEN
+                       'C++程序设计'
+                   WHEN bsch.class_hour_type = 'scratch' THEN
+                       'Scratch图形编程'
+                   END                                                           AS className,
+               bsch.class_hour                                                   AS residueHour,
+               IF(ch.consumeHour IS NULL, 0, ch.consumeHour)                     AS expendHour,
+               (bsch.class_hour + IF(ch.consumeHour IS NULL, 0, ch.consumeHour)) AS sumHour
+        FROM bm_stu_class_hour bsch
+                 LEFT JOIN bm_pat_stu_relation bpsr ON bpsr.student_id = bsch.stu_id
+                 LEFT JOIN bm_student bs ON bsch.stu_id = bs.id
+                 LEFT JOIN sys_file sf ON bs.stu_avatar_id = sf.id
+                 LEFT JOIN (SELECT bscch.stu_id,
+                                   bscch.class_hour_type,
+                                   SUM(bscch.consume_class_hour) AS consumeHour
+                            FROM bm_stu_consume_class_hour bscch
+                            GROUP BY bscch.stu_id,
+                                     bscch.class_hour_type) ch ON ch.stu_id = bpsr.student_id AND bsch.class_hour_type = ch.class_hour_type
+        WHERE bpsr.patriarch_id = #{patriarchId}
+          AND bpsr.del_flag = 1;
+    </select>
+
+    <select id="orderProfileInfo" resultType="com.mini.pojo.model.vo.business.BmOrderProfileVo">
+        SELECT * FROM
+        (
+        SELECT
+        bo.id,
+        bp.product_url,
+        bp.product_name,
+        bp.description,
+        bo.order_status,
+        bo.order_actual_price,
+        bo.order_price,
+        bo.order_consumed_name,
+        bo.order_create_time
+        FROM
+        bm_order bo
+        INNER JOIN bm_order_item boi ON bo.id = boi.order_id
+        LEFT JOIN bm_product bp ON boi.product_id = bp.id
+        WHERE
+        bo.del_flag = 1
+        AND bo.order_phone = #{phone}
+        <if test="query.orderStatus != null">
+            AND bo.order_status = #{query.orderStatus}
+        </if>
+
+        UNION ALL
+
+        SELECT
+        bpo.id,
+        bp.product_url,
+        bp.product_name,
+        bp.description,
+        bpo.patch_status AS order_status,
+        bpo.patch_actual_price AS order_actual_price,
+        bpo.patch_price AS order_price,
+        bpo.patch_consume AS order_consumed_name,
+        bpo.patch_create_time AS order_create_time
+        FROM
+        bm_patch_order bpo
+        LEFT JOIN bm_product bp ON bpo.patch_product_id = bp.id
+
+        WHERE
+        bpo.del_flag = 1
+        <if test="query.orderStatus != null">
+            AND bpo.patch_status = #{query.orderStatus}
+        </if>
+        AND bpo.patch_phone = #{phone}
+        ) AS orderInfo
+        ORDER BY orderInfo.order_create_time DESC
+    </select>
+
+    <select id="selectWxById" resultType="com.mini.pojo.model.vo.business.BmProfileInfoVo">
+        SELECT bwp.patriarch_id,
+               bw.open_id,
+               bw.union_id,
+               bp.pat_avatar_id AS avatar_id,
+               sf.file_url AS avatar_url,
+               bw.phone_number,
+               bw.wx_name,
+               bp.pull_amount,
+               bp.invitation_code,
+               bp.subscribe_message
+        FROM bm_wx_patriarch bwp
+                 LEFT JOIN bm_wx bw ON bwp.wx_id = bw.id
+                 LEFT JOIN bm_patriarch bp ON bwp.patriarch_id = bp.id
+                 LEFT JOIN sys_file sf ON bp.pat_avatar_id = sf.id
+        WHERE bwp.patriarch_id = #{patriarchId}
+    </select>
+
+</mapper>

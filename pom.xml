@@ -17,10 +17,16 @@
         <module>emode-sys-auth</module>
         <module>emode-sys-file</module>
         <module>emode-sys-base</module>
+        <!-- 业务层 -->
+        <module>emode-business-pojo</module>
+        <module>emode-business-manager</module>
+        <module>emode-business-mini</module>
+        <module>emode-business-oj</module>
+        <module>emode-business-pc</module>
     </modules>
 
     <properties>
-        <emode.version>1.0-SNAPSHOT</emode.version>
+        <emode.version>1.6-SNAPSHOT</emode.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <springboot.version>2.7.18</springboot.version>
@@ -32,12 +38,10 @@
         <commons.io.version>2.14.0</commons.io.version>
         <commons.collections.version>3.2.2</commons.collections.version>
         <poi.version>5.2.1</poi.version>
-        <easyexcel.version>3.3.4</easyexcel.version>
+        <fesod.version>1.3.0</fesod.version>
         <jwt.version>0.9.1</jwt.version>
         <lombok.version>1.18.16</lombok.version>
         <mapstruct.version>1.4.2.Final</mapstruct.version>
-        <commons.dbutils>1.7</commons.dbutils>
-        <amqp.version>3.1.5</amqp.version>
         <mysql.version>8.0.33</mysql.version>
         <dynamic-ds.version>4.2.0</dynamic-ds.version>
         <mybatis-plus.version>3.5.6</mybatis-plus.version>
@@ -49,8 +53,11 @@
         <satoken.version>1.37.0</satoken.version>
         <httpclient.version>4.5.14</httpclient.version>
         <sm.crypto.version>0.3.2</sm.crypto.version>
+        <bcprov.jdk15on.version>1.70</bcprov.jdk15on.version>
         <userAgent.version>1.20</userAgent.version>
         <ip2region.version>2.6.4</ip2region.version>
+        <netty.version>4.1.97.Final</netty.version>
+        <dysmsapi.version>4.1.2</dysmsapi.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -86,10 +93,15 @@
                 <version>${poi.version}</version>
             </dependency>
 
+<!--            <dependency>-->
+<!--                <groupId>org.apache.fesod</groupId>-->
+<!--                <artifactId>fesod</artifactId>-->
+<!--                <version>${fesod.version}</version>-->
+<!--            </dependency>-->
             <dependency>
-                <groupId>com.alibaba</groupId>
-                <artifactId>easyexcel</artifactId>
-                <version>${easyexcel.version}</version>
+                <groupId>cn.idev.excel</groupId>
+                <artifactId>fastexcel</artifactId>
+                <version>${fesod.version}</version>
             </dependency>
 
             <!-- collections工具类 -->
@@ -147,20 +159,8 @@
             </dependency>
 
             <dependency>
-                <groupId>commons-dbutils</groupId>
-                <artifactId>commons-dbutils</artifactId>
-                <version>${commons.dbutils}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-amqp</artifactId>
-                <version>${amqp.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>mysql</groupId>
-                <artifactId>mysql-connector-java</artifactId>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
                 <version>${mysql.version}</version>
             </dependency>
 
@@ -221,6 +221,7 @@
                 <artifactId>sa-token-spring-boot-starter</artifactId>
                 <version>${satoken.version}</version>
             </dependency>
+
             <!-- Sa-Token 整合 jwt -->
             <dependency>
                 <groupId>cn.dev33</groupId>
@@ -233,6 +234,7 @@
                     </exclusion>
                 </exclusions>
             </dependency>
+
             <dependency>
                 <groupId>cn.dev33</groupId>
                 <artifactId>sa-token-core</artifactId>
@@ -253,6 +255,13 @@
                 <version>${sm.crypto.version}</version>
             </dependency>
 
+            <!-- bcprov-jdk15on -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk15on</artifactId>
+                <version>${bcprov.jdk15on.version}</version>
+            </dependency>
+
             <!-- https://mvnrepository.com/artifact/eu.bitwalker/UserAgentUtils -->
             <dependency>
                 <groupId>eu.bitwalker</groupId>
@@ -267,6 +276,92 @@
                 <version>${ip2region.version}</version>
             </dependency>
 
+            <!-- netty all -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-all</artifactId>
+                <version>${netty.version}</version>
+            </dependency>
+
+            <!-- sms -->
+            <dependency>
+                <groupId>com.aliyun</groupId>
+                <artifactId>dysmsapi20170525</artifactId>
+                <version>${dysmsapi.version}</version>
+            </dependency>
+
+            <!-- 项目依赖管理 -->
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-app</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-common</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-biz</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-core</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-sys-auth</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-sys-file</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-sys-base</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+            <!-- 业务层 -->
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-business-pojo</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-business-manager</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-business-mini</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-business-oj</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.mini</groupId>
+                <artifactId>emode-business-pc</artifactId>
+                <version>${emode.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

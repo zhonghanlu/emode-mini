@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.mini.file.model.dto.SysFileDTO;
 import com.mini.file.model.query.SysFileQuery;
 
+import java.util.List;
+
 /**
  * @author zhl
  * @create 2024/5/16 11:09
@@ -34,4 +36,9 @@ public interface ISysFileService {
      * 分页
      */
     IPage<SysFileDTO> page(SysFileQuery query);
+
+    /**
+     * 根据id查询多对象
+     */
+    List<SysFileDTO> selectBydIdList(List<Long> idList);
 }

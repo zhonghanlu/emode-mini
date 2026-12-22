@@ -3,6 +3,7 @@ package com.mini.core.config;
 import com.mini.core.aop.ApiMessageAdvisor;
 import com.mini.core.aop.OptLogAspect;
 import com.mini.core.aop.RateLimiterAspect;
+import com.mini.core.aop.RepeatSubmitAspect;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -28,5 +29,10 @@ public class AopConfig {
     @Bean
     public OptLogAspect optLogAspect() {
         return new OptLogAspect();
+    }
+
+    @Bean
+    public RepeatSubmitAspect repeatSubmitAspect() {
+        return new RepeatSubmitAspect();
     }
 }

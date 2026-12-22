@@ -5,6 +5,7 @@ import com.mini.common.enums.str.UserType;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author zhl
@@ -30,9 +31,17 @@ public class AuthUserDetailDTO {
      */
     private Gender sex;
     /**
+     * 头像Id
+     */
+    private Long avatarId;
+    /**
      * 头像id
      */
     private String avatarUrl;
+    /**
+     * 手机号
+     */
+    private String phone;
     /**
      * 用户类型
      */
@@ -45,5 +54,14 @@ public class AuthUserDetailDTO {
      * 权限集合
      */
     private List<AuthPermissionDTO> authPermissionDTOList;
+
+    /**
+     * 角色集合
+     */
+    private Set<String> roleList;
+    /**
+     * 权限集合
+     */
+    private Set<String> permissionList;
 
 }

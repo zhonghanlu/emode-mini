@@ -21,7 +21,7 @@ public class PageQuery implements Serializable {
      * 数据偏移 (数据库用)
      */
     @Schema(hidden = true)
-    private int offset;
+    private Long offset;
 
     /**
      * 分页大小
@@ -64,6 +64,7 @@ public class PageQuery implements Serializable {
             pn = DEFAULT_PAGE_NUM;
         }
         Page<T> page = new Page<>(pn, ps);
+        offset = page.offset();
 //        List<OrderItem> orderItems = buildOrderItem();
 //        if (CollUtil.isNotEmpty(orderItems)) {
 //            page.addOrder(orderItems);

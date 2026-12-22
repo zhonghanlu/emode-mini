@@ -6,6 +6,8 @@ import com.mini.file.model.vo.SysFileVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
+import java.util.List;
+
 /**
  * @author zhl
  * @create 2024/5/16 11:04
@@ -31,4 +33,8 @@ public interface SysFileStructMapper {
      */
     SysFileVo dto2Vo(SysFileDTO dto);
 
+    /**
+     * entityList2DtoList
+     */
+    List<SysFileDTO> entityList2DtoList(List<SysFile> entityList);
 }

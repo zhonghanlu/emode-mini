@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mini.common.constant.ErrorCodeConstant;
 import com.mini.common.constant.LastSql;
 import com.mini.common.enums.number.Delete;
 import com.mini.common.exception.service.EModeServiceException;
@@ -17,8 +18,12 @@ import com.mini.file.model.query.SysFileQuery;
 import com.mini.file.service.ISysFileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -41,40 +46,40 @@ public class SysFileServiceImpl implements ISysFileService {
 
         int b = sysFileMapper.insert(sysFile);
         if (b <= 0) {
-            throw new EModeServiceException("新增失败");
+            throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "新增失败");
         }
         return next;
     }
 
     @Override
     public long saveOrUpdate(SysFileDTO dto) {
-        LambdaQueryWrapper<SysFile> wrapper = Wrappers.lambdaQuery(SysFile.class);
-        wrapper.eq(SysFile::getFileName, dto.getFileName())
-                .eq(SysFile::getBucketName,dto.getBucketName())
-                .eq(SysFile::getDelFlag, Delete.NO)
-                .last(LastSql.LIMIT_ONE);
-        SysFile sysFile = sysFileMapper.selectOne(wrapper);
-
-        // 不存在新增
-        if (Objects.isNull(sysFile)) {
-            return this.insert(dto);
-        }
-
-        // 存在修改
-        sysFileMapper.updateById(sysFile);
-        return sysFile.getId();
+//        LambdaQueryWrapper<SysFile> wrapper = Wrappers.lambdaQuery(SysFile.class);
+//        wrapper.eq(SysFile::getFileName, dto.getFileName())
+//                .eq(SysFile::getBucketName, dto.getBucketName())
+//                .eq(SysFile::getDelFlag, Delete.NO)
+//                .last(LastSql.LIMIT_ONE);
+//        SysFile sysFile = sysFileMapper.selectOne(wrapper);
+//
+//        // 不存在新增
+//        if (Objects.isNull(sysFile)) {
+        return this.insert(dto);
+//        }
+//
+//        // 存在修改
+//        sysFileMapper.updateById(sysFile);
+//        return sysFile.getId();
     }
 
     @Override
     public void del(long id) {
         if (id <= 0) {
-            throw new EModeServiceException("删除主键id有误，id:" + id);
+            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "删除主键id有误，id:" + id);
         }
 
         SysFile sysFile = CommonMybatisUtil.getById(id, sysFileMapper);
 
         if (Objects.isNull(sysFile)) {
-            throw new EModeServiceException("待删除数据不存在，id:" + id);
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "待删除数据不存在，id:" + id);
         }
 
         sysFile.setDelFlag(Delete.YES);
@@ -82,7 +87,7 @@ public class SysFileServiceImpl implements ISysFileService {
         int b = sysFileMapper.updateById(sysFile);
 
         if (b <= 0) {
-            throw new EModeServiceException("删除异常，id:" + id);
+            throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "删除异常，id:" + id);
         }
 
     }
@@ -96,8 +101,25 @@ public class SysFileServiceImpl implements ISysFileService {
     @Override
     public IPage<SysFileDTO> page(SysFileQuery query) {
         LambdaQueryWrapper<SysFile> wrapper = Wrappers.lambdaQuery(SysFile.class);
-        wrapper.eq(SysFile::getDelFlag, Delete.NO);
+        wrapper.like(StringUtils.isNotBlank(query.getFileName()), SysFile::getFileName, query.getFileName())
+                .like(StringUtils.isNotBlank(query.getFileUrl()), SysFile::getFileUrl, query.getFileUrl())
+                .like(StringUtils.isNotBlank(query.getFileType()), SysFile::getFileType, query.getFileType())
+                .like(StringUtils.isNotBlank(query.getBucketName()), SysFile::getBucketName, query.getBucketName())
+                .eq(Objects.nonNull(query.getFileDeviceBy()), SysFile::getFileDeviceBy, query.getFileDeviceBy())
+                .eq(SysFile::getDelFlag, Delete.NO);
         Page<SysFile> sysFilePage = sysFileMapper.selectPage(query.build(), wrapper);
         return sysFilePage.convert(SysFileStructMapper.INSTANCE::entity2Dto);
+    }
+
+    @Override
+    public List<SysFileDTO> selectBydIdList(List<Long> idList) {
+        if (CollectionUtils.isNotEmpty(idList)) {
+            LambdaQueryWrapper<SysFile> wrapper = Wrappers.lambdaQuery(SysFile.class);
+            wrapper.in(SysFile::getId, idList)
+                    .eq(SysFile::getDelFlag, Delete.NO);
+            List<SysFile> sysFileList = sysFileMapper.selectList(wrapper);
+            return SysFileStructMapper.INSTANCE.entityList2DtoList(sysFileList);
+        }
+        return Collections.emptyList();
     }
 }

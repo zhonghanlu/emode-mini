@@ -12,11 +12,14 @@
     </insert>
 
     <select id="selectPage" resultType="com.mini.auth.model.dto.AuthPermissionDTO">
-        SELECT id,parent_id,menu_name,menu_url,permissions,menu_type,icon,sort
+        SELECT id,parent_id,menu_name,menu_url,menu_path,permissions,menu_type,icon,sort
         FROM auth_permission
         WHERE del_flag = 1
         <if test="query.menuName != null and query.menuName != ''">
             AND menu_name LIKE CONCAT('%', #{query.menuName}, '%')
+        </if>
+        <if test="query.menuPath != null and query.menuPath != ''">
+            AND menu_path LIKE CONCAT('%', #{query.menuPath}, '%')
         </if>
         <if test="query.menuUrl != null and query.menuUrl != ''">
             AND menu_url LIKE CONCAT('%', #{query.menuUrl}, '%')
@@ -25,7 +28,7 @@
             AND permissions LIKE CONCAT('%', #{query.permissions}, '%')
         </if>
         <if test="query.menuType != null">
-            AND menu_type LIKE CONCAT('%', #{query.menuType}, '%')
+            AND menu_type = #{query.menuType}
         </if>
         ORDER BY sort
     </select>
