@@ -1,0 +1,17 @@
+.ant-empty {
+  padding-top: 16px;
+  box-sizing: border-box;
+}
+
+.ant-card {
+  &.small-space {
+    .ant-card-head {
+      padding: 12px 16px;
+      min-height: auto;
+    }
+
+    .ant-card-body {
+      padding: 12px 16px;
+    }
+  }
+}

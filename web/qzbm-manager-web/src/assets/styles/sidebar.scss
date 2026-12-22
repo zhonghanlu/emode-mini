@@ -1,0 +1,82 @@
+#app {
+  $base-sidebar-width: 200px;
+
+  .main-container {
+    position: relative;
+    margin-left: $base-sidebar-width;
+    min-height: 100%;
+    transition: margin-left 0.28s;
+  }
+
+  .sidebarHide {
+    margin-left: 0 !important;
+  }
+
+  .sidebar-container {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: $base-sidebar-width !important;
+    height: 100%;
+    font-size: 0;
+    overflow: hidden;
+    z-index: 900;
+    transition: width 0.28s;
+    box-shadow: 2px 0 6px rgba(0, 21, 41, 0.35);
+
+    // reset element-ui css
+    .horizontal-collapse-transition {
+      transition:
+        0s width ease-in-out,
+        0s padding-left ease-in-out,
+        0s padding-right ease-in-out;
+    }
+
+    .scrollbar-wrapper {
+      overflow-x: hidden !important;
+    }
+
+    &.has-logo {
+    }
+
+    .is-horizontal {
+      display: none;
+    }
+
+    a {
+      display: inline-block;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .ant-menu-vertical {
+      .ant-menu-item {
+        height: 60px !important;
+        line-height: 60px !important;
+      }
+    }
+  }
+
+  .hideSidebar {
+    .sidebar-container {
+      width: 80px !important;
+    }
+
+    .main-container {
+      margin-left: 80px;
+    }
+
+    .sub-menu-title-noDropdown {
+      position: relative;
+      padding: 0 !important;
+    }
+  }
+
+  .withoutAnimation {
+    .main-container,
+    .sidebar-container {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "name": "qzbm-manager-web",
+  "version": "1.0.0",
+  "description": "启智编梦管理系统",
+  "author": "启智编梦",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:prod": "vite build",
+    "build:stage": "vite build --mode staging",
+    "preview": "vite preview",
+    "eslint:create": "eslint --init",
+    "prettier": "prettier --config .prettierrc.cjs \"src/**/*.{js,ts,vue,tsx,jsx}\"",
+    "prettier:write": "prettier --config .prettierrc.cjs \"src/**/*.{js,ts,vue,tsx,jsx}\" --write",
+    "prepare": "husky",
+    "eslint": "eslint \"src/**/*.{js,ts,vue,tsx,jsx}\"",
+    "eslint:fix": "eslint \"src/**/*.{js,ts,vue,tsx,jsx}\" --fix",
+    "stylelint": "stylelint \"src/**/*.{css,scss,vue}\"",
+    "stylelint:fix": "stylelint \"src/**/*.{css,scss,vue}\" --fix"
+  },
+  "dependencies": {
+    "@ant-design/icons-vue": "^7.0.1",
+    "@bytemd/plugin-gfm": "^1.21.0",
+    "@bytemd/plugin-highlight": "^1.21.0",
+    "@bytemd/vue-next": "^1.21.0",
+    "@vueuse/core": "10.11.0",
+    "@wangeditor/editor": "^5.1.23",
+    "@wangeditor/editor-for-vue": "^5.1.12",
+    "ant-design-vue": "^4.2.6",
+    "axios": "0.28.1",
+    "dayjs": "^1.11.13",
+    "decimal.js": "^10.6.0",
+    "echarts": "5.5.1",
+    "file-saver": "2.0.5",
+    "github-markdown-css": "^5.7.0",
+    "js-cookie": "3.0.5",
+    "jsencrypt": "3.3.2",
+    "nprogress": "0.2.0",
+    "pinia": "2.1.7",
+    "pinia-plugin-persistedstate": "^4.5.0",
+    "sm-crypto": "^0.3.13",
+    "vue": "3.4.31",
+    "vue-cropper": "1.1.1",
+    "vue-json-viewer": "^3.0.4",
+    "vue-request": "^2.0.4",
+    "vue-router": "4.4.0",
+    "vuedraggable": "^4.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/eslint": "^9.6.1",
+    "@types/node": "^22.10.2",
+    "@vitejs/plugin-vue": "5.0.5",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "eslint-plugin-vue": "^9.32.0",
+    "globals": "^15.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.11",
+    "prettier": "^3.4.2",
+    "sass": "1.77.5",
+    "stylelint": "^15.11.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.2",
+    "unplugin-auto-import": "0.17.6",
+    "unplugin-vue-setup-extend-plus": "1.0.1",
+    "vite": "5.3.2",
+    "vite-plugin-compression": "0.5.1",
+    "vite-plugin-eslint": "^1.8.1",
+    "vite-plugin-svg-icons": "2.0.1"
+  },
+  "lint-staged": {
+    "src/**/*.{js,ts,vue,tsx,jsx}": [
+      "npm run eslint:fix",
+      "npm run prettier:write"
+    ],
+    "src/**/*.{vue,less,scss,sass,html}": [
+      "npm run stylelint:fix",
+      "npm run prettier:write"
+    ]
+  }
+}
