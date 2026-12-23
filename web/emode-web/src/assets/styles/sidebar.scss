@@ -23,7 +23,7 @@
     overflow: hidden;
     z-index: 900;
     transition: width 0.28s;
-    box-shadow: 2px 0 6px rgba(0, 21, 41, 0.35);
+    border-right: 1px solid #e4e7ed;
 
     // reset element-ui css
     .horizontal-collapse-transition {

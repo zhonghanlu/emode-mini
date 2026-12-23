@@ -304,27 +304,35 @@ function openMenu(tag, e) {
 .tags-view-container {
   width: 100%;
   height: 40px;
-  background: var(--tags-bg, #fff);
-  border-bottom: 1px solid var(--tags-item-border, #d8dce5);
-  box-shadow:
-    0 1px 3px 0 rgba(0, 0, 0, 0.12),
-    0 0 3px 0 rgba(0, 0, 0, 0.04);
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
 
   .tags-view-wrapper {
     .tags-view-item {
       position: relative;
       display: inline-block;
-      margin-top: 4px;
-      margin-left: 5px;
-      border: 1px solid var(--tags-item-border, #d8dce5);
-      border-radius: 8px 8px 0 0;
+      margin-top: 6px;
+      margin-left: 6px;
+      border: 1px solid #e4e7ed;
+      border-radius: 4px;
       padding: 0 8px;
-      height: 34px;
+      height: 26px;
       font-size: 12px;
-      line-height: 34px;
-      background: var(--tags-item-bg, #fff);
-      color: var(--tags-item-text, #495060);
+      line-height: 24px;
+      background: #ffffff;
+      color: #606266;
       cursor: pointer;
+      transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+
+      &:hover {
+        color: var(--emode-primary);
+        border-color: #b3cdf7;
+        background: #f5f8ff;
+      }
 
       &:first-of-type {
         margin-left: 15px;
@@ -335,19 +343,13 @@ function openMenu(tag, e) {
       }
 
       &.active {
-        background-color: #42b983;
-        color: #fff;
-        border-color: #42b983;
+        background: var(--emode-primary) !important;
+        color: #ffffff !important;
+        border-color: var(--emode-primary) !important;
 
-        &::before {
-          position: relative;
-          content: '';
-          display: inline-block;
-          margin-right: 5px;
-          border-radius: 50%;
-          width: 8px;
-          height: 8px;
-          background: #fff;
+        &:hover {
+          color: #ffffff;
+          background: var(--emode-primary) !important;
         }
       }
     }
@@ -357,7 +359,7 @@ function openMenu(tag, e) {
     position: absolute;
     margin: 0;
     border: 1px solid var(--el-border-color-light, #e4e7ed);
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 5px 0;
     font-size: 12px;
     font-weight: 400;

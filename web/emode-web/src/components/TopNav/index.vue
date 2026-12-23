@@ -139,7 +139,12 @@ const activeRoutes = (menuParent: InnerMenu) => {
 watch([route, () => topMenus.value], () => {
   const { path } = route
   let activeMenu = flattenMenus.value.find((item) => item.menuUrl === path)
-  const topParentMenu = findTopParentMenu(routes.value, activeMenu)
+  let topParentMenu = findTopParentMenu(routes.value, activeMenu)
+  if (!topParentMenu && path === '/index' && topMenus.value.length) {
+    topParentMenu = routes.value.find(
+      (item) => String(item.id) === topMenus.value[0].key
+    )
+  }
   if (
     topParentMenu &&
     topParentMenu?.children.length &&

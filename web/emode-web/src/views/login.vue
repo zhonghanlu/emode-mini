@@ -1,82 +1,152 @@
 <template>
-  <div class="login">
-    <a-form
-      ref="loginRef"
-      :model="loginForm"
-      :rules="loginRules"
-      class="login-form"
-    >
-      <h3 class="title">emode-framework 后台管理系统</h3>
-      <a-form-item name="username">
-        <a-input
-          v-model:value="loginForm.username"
-          type="text"
-          size="large"
-          auto-complete="off"
-          placeholder="账号"
-        >
-          <template #prefix>
-            <svg-icon icon-class="user" class="a-input__icon input-icon" />
-          </template>
-        </a-input>
-      </a-form-item>
-      <a-form-item name="password">
-        <a-input
-          v-model:value="loginForm.password"
-          type="password"
-          size="large"
-          auto-complete="off"
-          placeholder="密码"
-          @keyup.enter="handleLogin"
-        >
-          <template #prefix>
-            <svg-icon icon-class="password" class="a-input__icon input-icon" />
-          </template>
-        </a-input>
-      </a-form-item>
-      <a-form-item v-if="captchaEnabled" name="code">
-        <a-input
-          v-model:value="loginForm.code"
-          size="large"
-          auto-complete="off"
-          placeholder="验证码"
-          style="width: 53%"
-          @keyup.enter="handleLogin"
-        >
-          <template #prefix>
-            <svg-icon icon-class="validCode" class="a-input__icon input-icon" />
-          </template>
-        </a-input>
-        <div class="login-code">
-          <img :src="codeUrl" class="login-code-img" @click="getCode" />
+  <div class="login-page">
+    <div class="login-cover">
+      <div class="cover-inner">
+        <div class="brand">
+          <img :src="logo" alt="emode-framework" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">emode-framework</span>
+            <span class="brand-sub">后台管理系统</span>
+          </div>
         </div>
-      </a-form-item>
-      <a-checkbox
-        v-model:checked="loginForm.rememberMe"
-        style="margin: 0 0 25px; color: whitesmoke"
-      >
-        记住密码
-      </a-checkbox>
-      <a-form-item style="width: 100%">
-        <a-button
-          :loading="loading"
-          size="large"
-          type="primary"
-          style="width: 100%"
-          @click.prevent="handleLogin"
-        >
-          <span v-if="!loading">登 录</span>
-          <span v-else>登 录 中...</span>
-        </a-button>
-        <div v-if="register" style="float: right">
-          <router-link class="link-type" :to="'/register'">
-            立即注册
-          </router-link>
+
+        <div class="cover-copy">
+          <span class="cover-kicker">EMODE FRAMEWORK</span>
+          <h1 class="cover-title">
+            后台管理系统
+            <br />
+            简洁、可靠、易扩展
+          </h1>
+          <p class="cover-desc">
+            基于 Spring Boot 2.7 与 Vue 3
+            的前后端分离框架，内置权限、日志、文件、站内信与代码生成等常用能力。
+          </p>
         </div>
-      </a-form-item>
-    </a-form>
-    <!--  底部  -->
-    <PageFooter />
+
+        <ul class="cover-points">
+          <li v-for="point in coverPoints" :key="point">
+            <CheckOutlined class="point-check" />
+            <span>{{ point }}</span>
+          </li>
+        </ul>
+
+        <div class="cover-meta">
+          <span>Spring Boot 2.7</span>
+          <span>Vue 3</span>
+          <span>Sa-Token</span>
+          <span>MyBatis-Plus</span>
+        </div>
+      </div>
+      <div class="cover-copyright">
+        © {{ COPYRIGHT.year }} {{ COPYRIGHT.author }} · Apache License 2.0
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <div class="panel-inner">
+        <div class="mobile-brand">
+          <img :src="logo" alt="emode-framework" />
+          <span>emode-framework</span>
+        </div>
+
+        <div class="login-card">
+          <div class="login-card-head">
+            <h2>欢迎回来</h2>
+            <p>请登录您的 emode-framework 账号</p>
+          </div>
+
+          <a-form
+            ref="loginRef"
+            :model="loginForm"
+            :rules="loginRules"
+            class="login-form"
+          >
+            <a-form-item name="username">
+              <a-input
+                v-model:value="loginForm.username"
+                type="text"
+                size="large"
+                auto-complete="off"
+                placeholder="请输入账号"
+              >
+                <template #prefix>
+                  <svg-icon icon-class="user" class="input-icon" />
+                </template>
+              </a-input>
+            </a-form-item>
+
+            <a-form-item name="password">
+              <a-input-password
+                v-model:value="loginForm.password"
+                size="large"
+                auto-complete="off"
+                placeholder="请输入密码"
+                @keyup.enter="handleLogin"
+              >
+                <template #prefix>
+                  <svg-icon icon-class="password" class="input-icon" />
+                </template>
+              </a-input-password>
+            </a-form-item>
+
+            <a-form-item v-if="captchaEnabled" name="code">
+              <div class="captcha-row">
+                <a-input
+                  v-model:value="loginForm.code"
+                  size="large"
+                  auto-complete="off"
+                  placeholder="请输入验证码"
+                  @keyup.enter="handleLogin"
+                >
+                  <template #prefix>
+                    <svg-icon icon-class="validCode" class="input-icon" />
+                  </template>
+                </a-input>
+                <div class="login-code" title="点击刷新验证码" @click="getCode">
+                  <img :src="codeUrl" alt="验证码" class="login-code-img" />
+                </div>
+              </div>
+            </a-form-item>
+
+            <div class="login-options">
+              <a-checkbox v-model:checked="loginForm.rememberMe">
+                记住密码
+              </a-checkbox>
+            </div>
+
+            <a-form-item class="login-submit-item">
+              <a-button
+                :loading="loading"
+                size="large"
+                type="primary"
+                block
+                class="login-submit"
+                @click.prevent="handleLogin"
+              >
+                <span v-if="!loading">登 录</span>
+                <span v-else>登 录 中...</span>
+              </a-button>
+              <div v-if="register" class="register-link">
+                <router-link class="link-type" to="/register">
+                  立即注册
+                </router-link>
+              </div>
+            </a-form-item>
+          </a-form>
+
+          <div class="login-hint">
+            默认管理员账号
+            <code>admin</code>
+            /
+            <code>123456</code>
+          </div>
+        </div>
+
+        <div class="panel-copyright">
+          © {{ COPYRIGHT.year }} {{ COPYRIGHT.author }}
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -84,24 +154,26 @@
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Cookies from 'js-cookie'
+import { CheckOutlined } from '@ant-design/icons-vue'
+import logo from '@/assets/logo/logo.svg'
+import { COPYRIGHT } from '@/utils/constants'
 import { encrypt, decrypt } from '@/utils/jsencrypt'
 import useUserStore from '@/store/modules/user'
 import { getCaptchaImageApi } from '@/api/login/login'
 import { crypto } from '@/utils/sm2'
 import usePermissionStore from '@/store/modules/permissionNew'
-// import useCurrentPathStore from '@/store/modules/courrentPath'
 import { messageError } from '@/utils/message'
 import useTagsViewStore from '@/store/modules/tagsView'
 
-import PageFooter from '@/layout/components/Footer/index.vue'
-
-// const currentPathStore = useCurrentPathStore()
+const coverPoints = [
+  '统一响应、异常处理与操作日志',
+  '用户 / 角色 / 权限 / 日志 / 站内信',
+  '读取表结构一键生成前后端代码',
+  '微信、短信、MinIO、AI 插件化',
+]
 
 const userStore = useUserStore()
 const route = useRoute()
-// if (route.fullPath !== currentPathStore.currentPath) {
-//   currentPathStore.setCurrentPath(route.fullPath)
-// }
 const router = useRouter()
 
 useTagsViewStore().delAllViews()
@@ -189,10 +261,6 @@ const handleLogin = async () => {
     const menus = usePermissionStore().flattenMenus
     const indexMenu = menus.find((item) => item.menuUrl === '/index')
     const firstMenu = menus.find((item) => item.menuType === 'Menu')
-    console.log('menus===================================')
-    console.log(menus)
-    console.log('indexMenu', indexMenu)
-    console.log('firstMenu', firstMenu)
     router.push({
       path:
         redirect.value || indexMenu?.menuUrl || firstMenu?.menuUrl || '/401',
@@ -225,72 +293,337 @@ getCookie()
 </script>
 
 <style lang="scss" scoped>
-.login {
+.login-page {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  background-image: url('../assets/images/login-background.jpg');
-  background-size: cover;
+  width: 100%;
+  min-height: 100vh;
+  background: #f5f7fa;
 }
 
-.title {
-  margin: 0 auto 30px;
-  font-size: 26px;
-  font-weight: bold;
-  text-align: center;
-  color: #fbf8f8;
+.login-cover {
+  display: flex;
+  flex: 1 1 56%;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 44px 56px 32px;
+  color: rgba(255, 255, 255, 0.92);
+  background: #203553;
+  box-sizing: border-box;
+}
+
+.cover-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  max-width: 560px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.cover-copy {
+  margin-top: 72px;
+}
+
+.cover-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  color: #93b4e8;
+}
+
+.cover-title {
+  margin: 14px 0 16px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.cover-desc {
+  margin: 0;
+  max-width: 460px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.cover-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  max-width: 500px;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+.point-check {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #93b4e8;
+}
+
+.cover-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin-top: auto;
+  padding-top: 40px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+
+  span + span::before {
+    margin: 0 10px;
+    color: rgba(255, 255, 255, 0.3);
+    content: '·';
+  }
+}
+
+.cover-copyright {
+  margin-top: 24px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.login-panel {
+  display: flex;
+  flex: 0 0 44%;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 48px;
+  box-sizing: border-box;
+  background: #f5f7fa;
+}
+
+.panel-inner {
+  width: 100%;
+  max-width: 380px;
+}
+
+.mobile-brand {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+
+  img {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+  }
+}
+
+.login-card {
+  padding: 32px 32px 24px;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+}
+
+.login-card-head {
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #303133;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: #909399;
+  }
 }
 
 .login-form {
-  border: 2px solid;
-  border-radius: 6px;
-  padding: 25px 25px 5px;
-  width: 400px;
-  border-image: linear-gradient(to right, #c3d4f6, #fbfbfb) 1;
+  .input-icon {
+    width: 15px;
+    height: 15px;
+    color: #a8abb2;
+  }
 
-  //background: #fff;
+  :deep(.ant-input-affix-wrapper) {
+    border-color: #dcdfe6;
+    border-radius: 6px;
+    background: #ffffff;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
 
-  .a-input {
-    height: 40px;
+    &:hover {
+      border-color: #b3cdf7;
+    }
+
+    &:focus-within {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+    }
 
     input {
-      height: 40px;
+      font-size: 14px;
+      background: transparent;
     }
   }
 
-  .input-icon {
-    margin-left: 0;
-    width: 14px;
-    height: 39px;
+  :deep(.ant-form-item) {
+    margin-bottom: 16px;
   }
 }
 
-.login-tip {
-  font-size: 13px;
-  text-align: center;
-  color: #bfbfbf;
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+
+  .ant-input-affix-wrapper {
+    flex: 1;
+  }
 }
 
 .login-code {
-  float: right;
-  border-radius: 8px;
-  width: 45%;
-  height: 55px;
+  flex-shrink: 0;
+  width: 112px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  background: #f5f7fa;
+  cursor: pointer;
 
-  img {
-    vertical-align: middle;
-    cursor: pointer;
+  .login-code-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 }
 
-.login-code-img {
-  padding-left: 12px;
-  height: 55px;
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2px 0 18px;
+  font-size: 13px;
+  color: #606266;
 }
 
-.app-footer {
-  background-color: transparent;
-  color: #fff;
+.login-submit-item {
+  margin-bottom: 0 !important;
+}
+
+.login-submit {
+  height: 42px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+.register-link {
+  float: right;
+  margin-top: 12px;
+}
+
+.login-hint {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #ebeef5;
+  font-size: 12px;
+  text-align: center;
+  color: #909399;
+
+  code {
+    margin: 0 3px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: #606266;
+    background: #f2f4f7;
+  }
+}
+
+.panel-copyright {
+  margin-top: 20px;
+  font-size: 12px;
+  text-align: center;
+  color: #a8abb2;
+}
+
+.link-type {
+  color: #2563eb;
+}
+
+:deep(.ant-checkbox-wrapper) {
+  font-size: 13px;
+  color: #606266;
+}
+
+@media (max-width: 992px) {
+  .login-cover {
+    display: none;
+  }
+
+  .login-panel {
+    flex: 1 1 100%;
+    padding: 28px 20px;
+  }
+
+  .mobile-brand {
+    display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 24px 20px 20px;
+  }
 }
 </style>

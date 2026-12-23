@@ -30,16 +30,16 @@ CREATE TABLE `auth_permission`  (
 -- Records of auth_permission
 -- ----------------------------
 INSERT INTO `auth_permission` VALUES (7, 0, '系统管理', 'system', '', '', 'Directory', 'system', 7, 1);
-INSERT INTO `auth_permission` VALUES (123, 7, '用户管理', 'user', '/system/user/index', 'system:user:list', 'Menu', 'people', 1, 1);
-INSERT INTO `auth_permission` VALUES (124, 7, '角色管理', 'role', '/system/role/index', 'system:role:list', 'Menu', 'component', 2, 1);
-INSERT INTO `auth_permission` VALUES (125, 7, '权限管理', 'auth', '/system/auth/index', 'system:auth:list', 'Menu', 'eye-open', 3, 1);
-INSERT INTO `auth_permission` VALUES (126, 7, '参数配置', 'config', '/system/config/index', 'system:config:list', 'Menu', 'swagger', 4, 1);
-INSERT INTO `auth_permission` VALUES (127, 7, '文件管理', 'file', '/system/file/index', 'system:file:list', 'Menu', 'upload', 5, 1);
+INSERT INTO `auth_permission` VALUES (123, 7, '用户管理', 'user', '/system/user/index', 'system:user:list', 'Menu', 'user', 1, 1);
+INSERT INTO `auth_permission` VALUES (124, 7, '角色管理', 'role', '/system/role/index', 'system:role:list', 'Menu', 'peoples', 2, 1);
+INSERT INTO `auth_permission` VALUES (125, 7, '权限管理', 'auth', '/system/auth/index', 'system:auth:list', 'Menu', 'lock', 3, 1);
+INSERT INTO `auth_permission` VALUES (126, 7, '参数配置', 'config', '/system/config/index', 'system:config:list', 'Menu', 'edit', 4, 1);
+INSERT INTO `auth_permission` VALUES (127, 7, '文件管理', 'file', '/system/file/index', 'system:file:list', 'Menu', 'documentation', 5, 1);
 INSERT INTO `auth_permission` VALUES (128, 7, '日志管理', 'log', '', '', 'Menu', 'log', 6, 1);
-INSERT INTO `auth_permission` VALUES (129, 7, '站内信', 'notice', '/system/notice/index', 'system:notice:list', 'Menu', 'date', 7, 1);
+INSERT INTO `auth_permission` VALUES (129, 7, '站内信', 'notice', '/system/notice/index', 'system:notice:list', 'Menu', 'message', 7, 1);
 INSERT INTO `auth_permission` VALUES (130, 7, '代码生成', 'gen', '/system/gen/index', 'system:gen:list', 'Menu', 'code', 8, 1);
-INSERT INTO `auth_permission` VALUES (200, 128, '登录日志', 'login_log', '/system/login_log/index', 'system:login_log:list', 'Menu', '404', 1, 1);
-INSERT INTO `auth_permission` VALUES (201, 128, '操作日志', 'opt_log', '/system/opt_log/index', 'system:opt_log:list', 'Menu', 'bug', 2, 1);
+INSERT INTO `auth_permission` VALUES (200, 128, '登录日志', 'login_log', '/system/login_log/index', 'system:login_log:list', 'Menu', 'logininfor', 1, 1);
+INSERT INTO `auth_permission` VALUES (201, 128, '操作日志', 'opt_log', '/system/opt_log/index', 'system:opt_log:list', 'Menu', 'clipboard', 2, 1);
 INSERT INTO `auth_permission` VALUES (1000, 123, '用户查询', NULL, NULL, 'system:user:query', 'Button', '#', 1, 1);
 INSERT INTO `auth_permission` VALUES (1001, 123, '用户新增', NULL, NULL, 'system:user:add', 'Button', '#', 2, 1);
 INSERT INTO `auth_permission` VALUES (1002, 123, '用户修改', NULL, NULL, 'system:user:edit', 'Button', '#', 3, 1);
@@ -69,7 +69,7 @@ INSERT INTO `auth_permission` VALUES (1027, 129, '站内信查看', NULL, NULL, 
 INSERT INTO `auth_permission` VALUES (1028, 130, '代码生成查询', NULL, NULL, 'system:gen:query', 'Button', '#', 1, 1);
 INSERT INTO `auth_permission` VALUES (1029, 130, '代码生成下载', NULL, NULL, 'system:gen:download', 'Button', '#', 2, 1);
 INSERT INTO `auth_permission` VALUES (8, 0, '模板示例', 'example', '', '', 'Directory', 'example', 8, 1);
-INSERT INTO `auth_permission` VALUES (132, 8, 'CRUD示例', 'demoItem', '/example/demoItem/index', 'example:demo:list', 'Menu', 'form', 1, 1);
+INSERT INTO `auth_permission` VALUES (132, 8, 'CRUD示例', 'demoItem', '/example/demoItem/index', 'example:demo:list', 'Menu', 'table', 1, 1);
 INSERT INTO `auth_permission` VALUES (1100, 132, '示例查询', NULL, NULL, 'example:demo:query', 'Button', '#', 1, 1);
 INSERT INTO `auth_permission` VALUES (1101, 132, '示例新增', NULL, NULL, 'example:demo:add', 'Button', '#', 2, 1);
 INSERT INTO `auth_permission` VALUES (1102, 132, '示例修改', NULL, NULL, 'example:demo:edit', 'Button', '#', 3, 1);

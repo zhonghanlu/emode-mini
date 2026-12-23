@@ -33,7 +33,10 @@
         <a-dropdown class="right-menu-item hover-effect" @click.prevent>
           <div class="avatar-wrapper">
             <img :src="userStore.avatar" class="user-avatar" />
-            <CaretDownOutlined />
+            <span class="user-name">
+              {{ userStore.nickname || userStore.name }}
+            </span>
+            <CaretDownOutlined class="avatar-caret" />
           </div>
           <template #overlay>
             <a-menu @click="handleCommand">
@@ -122,9 +125,9 @@ const handleCommand = ({ key }) => {
 .navbar {
   position: relative;
   height: 70px;
-  background: var(--navbar-bg);
+  background: transparent;
   overflow: hidden;
-  box-shadow: 0 1px 4px rgb(0, 21, 41, 0.02);
+  box-shadow: none;
 
   .hamburger-container {
     float: left;
@@ -173,10 +176,11 @@ const handleCommand = ({ key }) => {
 
       &.hover-effect {
         cursor: pointer;
-        transition: background 0.3s;
+        transition: background 0.2s;
+        border-radius: 6px;
 
         &:hover {
-          background: rgb(0, 0, 0, 0.25);
+          background: #f2f4f7;
         }
       }
 
@@ -195,16 +199,41 @@ const handleCommand = ({ key }) => {
     }
 
     .avatar-container {
-      margin-right: 40px;
+      margin-right: 28px;
 
       .avatar-wrapper {
         position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        line-height: 1.4;
+        transition: background 0.2s ease;
+
+        &:hover {
+          background: #f2f4f7;
+        }
 
         .user-avatar {
-          border-radius: 10px;
-          width: 40px;
-          height: 40px;
+          border-radius: 50%;
+          width: 32px;
+          height: 32px;
           cursor: pointer;
+        }
+
+        .user-name {
+          max-width: 110px;
+          overflow: hidden;
+          font-size: 14px;
+          color: #303133;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+
+        .avatar-caret {
+          font-size: 12px;
+          color: #94a3b8;
         }
 
         i {
@@ -214,22 +243,6 @@ const handleCommand = ({ key }) => {
           font-size: 12px;
           cursor: pointer;
         }
-      }
-    }
-  }
-}
-</style>
-
-<style lang="scss">
-.topmenu-container {
-  &.ant-menu-horizontal {
-    line-height: 66px;
-
-    .ant-menu-item {
-      padding: 0 32px !important;
-
-      &::after {
-        inset-inline: 32px !important;
       }
     }
   }

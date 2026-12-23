@@ -48,32 +48,41 @@ const handleReset = () => {
 }
 </script>
 
-<style lang="css" scoped>
+<style lang="scss" scoped>
 .app-container {
   height: 100%;
   box-sizing: border-box;
 
   .search-box {
-    margin-bottom: 15px;
+    margin-bottom: 12px;
   }
 
   .app-tootbar {
     display: flex;
-    margin-bottom: 15px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
-  .app-toolbar-left {
+  .app-tootbar-left {
+    display: flex;
     flex: 1;
+    align-items: center;
+    gap: 8px;
   }
 
-  .app-toolbar-right {
+  .app-tootbar-right {
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
   }
 
   .app-body {
     position: relative;
     box-sizing: border-box;
-    padding-bottom: 42px;
+    padding-bottom: 48px;
   }
 }
 </style>

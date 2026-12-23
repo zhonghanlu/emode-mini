@@ -3,19 +3,21 @@
 @import './transition.scss';
 @import './sidebar.scss';
 @import './reset-antd.scss';
+@import './theme.scss';
 
 body {
   margin: 0;
   height: 100%;
-  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', Arial, sans-serif;
+  font-family: var(--emode-font);
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizelegibility;
+  color: var(--emode-text);
+  background: var(--emode-bg);
 }
 
 :root {
-  --tags-item-border: #d8dce5;
+  --tags-item-border: #e2e8f0;
 }
 
 label {
@@ -32,7 +34,7 @@ html {
 }
 
 .app-container {
-  padding: 15px;
+  padding: 16px 20px 60px;
 }
 
 *,
@@ -130,7 +132,7 @@ aside {
 
 //main-container全局样式
 .app-container {
-  padding: 15px;
+  padding: 16px 20px 60px;
 }
 
 .components-container {

@@ -158,20 +158,19 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 .search-box {
   display: flex;
-  border: 1px solid var(--tags-item-border, #d8dce5);
-  border-radius: 8px;
-  padding: 15px 15px 0;
+  border: 1px solid var(--emode-border, #e4e7ed);
+  border-radius: 6px;
+  padding: 14px 16px 0;
   height: v-bind(searchBoxHeight);
   overflow: hidden;
   flex-direction: row;
   justify-content: space-between;
-  box-shadow:
-    0 1px 3px 0 rgba(0, 0, 0, 0.12),
-    0 0 3px 0 rgba(0, 0, 0, 0.04);
+  background: #ffffff;
   box-sizing: border-box;
 
   .search-box-left {
     flex: 1;
+    min-width: 0;
 
     ::v-deep {
       .ant-form-item {
@@ -185,7 +184,14 @@ onBeforeUnmount(() => {
   }
 
   .search-box-right {
+    display: flex;
     flex-shrink: 0;
+    align-items: flex-start;
+    gap: 10px;
+
+    .ml-15 {
+      margin-left: 0;
+    }
   }
 }
 </style>

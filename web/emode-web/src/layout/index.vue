@@ -61,6 +61,7 @@ function setLayout() {
   position: relative;
   width: 100%;
   height: 100%;
+  background: var(--emode-bg);
 
   &.mobile.openSidebar {
     position: fixed;
@@ -84,6 +85,8 @@ function setLayout() {
     width: calc(100% - 200px);
     transition: width 0.28s;
     z-index: 9;
+    background: #ffffff;
+    border-bottom: 1px solid #e4e7ed;
   }
 
   &.hideSidebar .fixed-header {

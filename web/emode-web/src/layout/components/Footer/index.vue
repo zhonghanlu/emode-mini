@@ -21,14 +21,17 @@ import { COPYRIGHT } from '@/utils/constants'
   font-size: 12px;
   line-height: 32px;
   text-align: center;
-  background-color: #f6f6f6;
-  color: gray;
+  background: #ffffff;
+  border-top: 1px solid #e4e7ed;
+  color: #909399;
   z-index: 910;
 
   a {
+    color: #606266;
+
     &:hover {
       text-decoration: none;
-      color: aqua;
+      color: var(--emode-primary);
     }
   }
 }

@@ -1,0 +1,165 @@
+:root {
+  --emode-primary: #2563eb;
+  --emode-primary-dark: #1d4ed8;
+  --emode-primary-soft: #eef4ff;
+  --emode-bg: #f5f7fa;
+  --emode-card-bg: #ffffff;
+  --emode-border: #e4e7ed;
+  --emode-text: #303133;
+  --emode-text-secondary: #606266;
+  --emode-radius: 6px;
+  --emode-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --emode-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+
+  --navbar-bg: #ffffff;
+  --navbar-text: #606266;
+  --sidebar-bg: #ffffff;
+  --sidebar-text: #303133;
+  --tags-bg: #ffffff;
+  --tags-item-border: #e4e7ed;
+  --tags-item-bg: #ffffff;
+  --tags-item-text: #606266;
+  --tags-item-hover: #eef4ff;
+}
+
+// 侧边栏菜单：朴素列表 + 浅色选中态
+.sidebar-container {
+  background: #ffffff !important;
+  border-right: 1px solid var(--emode-border);
+
+  .ant-menu-light {
+    background: transparent !important;
+    border-inline-end: none !important;
+    padding: 8px 0;
+
+    .ant-menu-item,
+    .ant-menu-submenu-title {
+      width: calc(100% - 16px) !important;
+      height: 40px;
+      margin: 2px 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 40px;
+      color: #606266;
+
+      &:hover {
+        background: #f2f4f7 !important;
+        color: var(--emode-primary) !important;
+      }
+    }
+
+    .ant-menu-sub .ant-menu-item {
+      height: 38px;
+      line-height: 38px;
+    }
+
+    .ant-menu-item-selected {
+      background: var(--emode-primary-soft) !important;
+      color: var(--emode-primary) !important;
+      font-weight: 500;
+      box-shadow: none;
+
+      &:hover {
+        background: var(--emode-primary-soft) !important;
+        color: var(--emode-primary) !important;
+      }
+
+      .svg-icon {
+        color: inherit;
+      }
+    }
+
+    .ant-menu-submenu-selected > .ant-menu-submenu-title {
+      color: var(--emode-primary);
+    }
+  }
+}
+
+// 顶部横向菜单
+.topmenu-container {
+  &.ant-menu-horizontal {
+    background: transparent;
+    border-bottom: none;
+    line-height: 64px;
+
+    .ant-menu-item {
+      padding: 0 20px !important;
+      font-size: 14px;
+      color: #606266;
+
+      &::after {
+        inset-inline: 20px !important;
+      }
+    }
+
+    .ant-menu-item-selected {
+      color: var(--emode-primary) !important;
+
+      &::after {
+        border-bottom-color: var(--emode-primary) !important;
+      }
+    }
+  }
+}
+
+// 表格：白底 + 细边框
+.app-body > .ant-table-wrapper {
+  padding: 4px 8px 8px;
+  border: 1px solid var(--emode-border);
+  border-radius: var(--emode-radius);
+  background: var(--emode-card-bg);
+
+  .ant-table {
+    background: transparent;
+  }
+
+  .ant-table-thead > tr > th {
+    border-bottom: 1px solid #ebeef5;
+    background: #fafafa !important;
+    color: #606266;
+    font-weight: 500;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .ant-table-tbody > tr > td {
+    border-bottom: 1px solid #f2f3f5;
+  }
+
+  .ant-table-tbody > tr:hover > td {
+    background: #f7faff !important;
+  }
+
+  .ant-pagination {
+    margin: 14px 4px 4px;
+  }
+}
+
+// 卡片、弹窗与按钮
+.ant-card {
+  border-color: var(--emode-border);
+  border-radius: var(--emode-radius);
+  box-shadow: none;
+
+  .ant-card-head {
+    border-bottom-color: #ebeef5;
+    font-weight: 500;
+  }
+}
+
+.ant-modal-content,
+.ant-drawer-content {
+  border-radius: 8px;
+}
+
+.ant-btn-primary:not(:disabled) {
+  box-shadow: none;
+}
+
+.ant-form-item-label > label {
+  color: #606266;
+  font-weight: 400;
+}
