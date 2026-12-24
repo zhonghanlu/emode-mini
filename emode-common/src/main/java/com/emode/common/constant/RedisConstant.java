@@ -17,6 +17,16 @@ public final class RedisConstant {
     public static final String CAPTCHA_CODE_KEY = "captcha:code:";
 
     /**
+     * 登录失败计数 key
+     */
+    public static final String LOGIN_FAIL_KEY = "login:fail:";
+
+    /**
+     * 登录账号锁定 key
+     */
+    public static final String LOGIN_LOCK_KEY = "login:lock:";
+
+    /**
      * 限流 redis key
      */
     public static final String RATE_LIMIT_KEY = "rate_limit:";

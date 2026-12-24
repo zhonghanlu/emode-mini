@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.emode.common.enums.str.Gender;
 import com.emode.common.enums.str.UserType;
+import com.emode.common.enums.str.YesOrNo;
 import com.emode.common.model.CommonEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -62,4 +63,9 @@ public class AuthUser extends CommonEntity {
      */
     @Schema(name = "用户类型")
     private UserType userType;
+    /**
+     * 是否需要修改初始密码
+     */
+    @Schema(name = "是否需要修改初始密码")
+    private YesOrNo passwordChangeRequired;
 }

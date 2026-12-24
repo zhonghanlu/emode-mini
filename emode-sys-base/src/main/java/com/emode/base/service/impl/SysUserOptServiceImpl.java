@@ -1,6 +1,8 @@
 package com.emode.base.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.emode.base.entity.SysUserOpt;
 import com.emode.base.mapper.SysUserOptMapper;
 import com.emode.base.mapperstruct.SysUserOptStructMapper;
@@ -13,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * @author zhl
@@ -40,5 +44,12 @@ public class SysUserOptServiceImpl implements ISysUserOptService {
     @Override
     public IPage<SysUserOptDTO> selectPage(SysUserOptQuery query) {
         return sysUserOptMapper.selectPage(query,query.build());
+    }
+
+    @Override
+    public int deleteBefore(LocalDateTime cutoff) {
+        LambdaQueryWrapper<SysUserOpt> wrapper = Wrappers.lambdaQuery(SysUserOpt.class);
+        wrapper.lt(SysUserOpt::getOptTime, cutoff);
+        return sysUserOptMapper.delete(wrapper);
     }
 }

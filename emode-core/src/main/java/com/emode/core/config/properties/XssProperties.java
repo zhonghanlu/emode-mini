@@ -4,6 +4,9 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * @author zhl
  * xss过滤 配置属性
@@ -16,16 +19,15 @@ public class XssProperties {
     /**
      * 过滤开关
      */
-    private String enabled;
+    private boolean enabled = true;
 
     /**
-     * 排除链接（多个用逗号分隔）
+     * 排除链接（支持 Ant 风格，多个用逗号分隔）
      */
-    private String excludes;
+    private List<String> excludes = new ArrayList<>();
 
     /**
-     * 匹配链接
+     * 匹配链接（Servlet URL 模式，多个用逗号分隔，默认全部接口）
      */
-    private String urlPatterns;
-
+    private List<String> urlPatterns = new ArrayList<>();
 }

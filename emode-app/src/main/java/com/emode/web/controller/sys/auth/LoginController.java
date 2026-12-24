@@ -6,6 +6,8 @@ import com.emode.auth.model.vo.AuthUserDetailRouterVo;
 import com.emode.auth.model.vo.AuthUserDetailVo;
 import com.emode.biz.auth.SysUserBiz;
 import com.emode.common.annotation.OptLog;
+import com.emode.common.annotation.RateLimiter;
+import com.emode.common.enums.LimitType;
 import com.emode.common.model.LoginModel;
 import com.emode.common.utils.webmvc.Restful;
 import com.emode.core.config.properties.CaptchaProperties;
@@ -34,6 +36,7 @@ public class LoginController {
     private final CaptchaProperties captchaProperties;
 
     @OptLog
+    @RateLimiter(key = "sys-auth:login:", time = 60, count = 20, limitType = LimitType.IP)
     @Operation(summary = "账户密码登录", description = "密码使用sm-crypto sm2加密传输")
     @PostMapping("/login")
     public Restful<LoginModel> login(@RequestBody @Valid AuthLoginRequest request) {

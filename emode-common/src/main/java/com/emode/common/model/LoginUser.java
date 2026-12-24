@@ -1,6 +1,7 @@
 package com.emode.common.model;
 
 import com.emode.common.enums.str.UserType;
+import com.emode.common.enums.str.YesOrNo;
 import lombok.Data;
 
 import java.util.Set;
@@ -41,5 +42,10 @@ public class LoginUser {
      * 角色权限
      */
     private Set<String> rolePermission;
+
+    /**
+     * 是否需要修改初始密码
+     */
+    private YesOrNo passwordChangeRequired;
 
 }

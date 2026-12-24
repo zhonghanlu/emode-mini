@@ -1,6 +1,8 @@
 package com.emode.base.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.emode.base.entity.SysLoginOpt;
 import com.emode.base.mapper.SysLoginOptMapper;
 import com.emode.base.model.dto.SysLoginOptDTO;
@@ -68,6 +70,13 @@ public class SysLoginOptServiceImpl implements ISysLoginOptService {
     @Override
     public IPage<SysLoginOptInfoDTO> selectPage(SysLoginOptQuery query) {
         return sysLoginOptMapper.selectPage(query, query.build());
+    }
+
+    @Override
+    public int deleteBefore(LocalDateTime cutoff) {
+        LambdaQueryWrapper<SysLoginOpt> wrapper = Wrappers.lambdaQuery(SysLoginOpt.class);
+        wrapper.lt(SysLoginOpt::getOptTime, cutoff);
+        return sysLoginOptMapper.delete(wrapper);
     }
 
 }

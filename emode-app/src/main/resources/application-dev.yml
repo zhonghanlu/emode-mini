@@ -205,10 +205,19 @@ security:
     - /webjars/**
     - /swagger-resources/**
     - /v3/api-docs/**
+  # 跨域白名单（逗号分隔的 Ant 模式），未配置时仅允许同源访问
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+    allow-credentials: true
+    max-age: 1800
+  # 登录安全：连续失败达到阈值后锁定账号
+  login:
+    max-fail-count: ${LOGIN_MAX_FAIL_COUNT:5}
+    lock-minutes: ${LOGIN_LOCK_MINUTES:15}
 
 # 验证码配置
 captcha:
-  enabled: false
+  enabled: ${CAPTCHA_ENABLED:true}
   weight: 130
   height: 48
   len: 4
@@ -225,19 +234,27 @@ logging:
 # 防止XSS攻击
 xss:
   # 过滤开关
-  enabled: true
-  # 排除链接（多个用逗号分隔）
-  excludes: /system/notice
-  # 匹配链接
-  urlPatterns: /system/*,/monitor/*,/tool/*
+  enabled: ${XSS_ENABLED:true}
+  # 排除链接（富文本等需保留原始 HTML 的接口，支持 Ant 模式）
+  excludes:
+    - /sys-notice/send
+  # 匹配链接（Servlet URL 模式）
+  urlPatterns:
+    - /*
 
-# 国密密钥配置（生产环境请通过环境变量覆盖）
+# 登录日志/操作日志定时清理
+log-clean:
+  enabled: ${LOG_CLEAN_ENABLED:true}
+  retention-days: ${LOG_CLEAN_RETENTION_DAYS:180}
+  cron: "${LOG_CLEAN_CRON:0 30 3 * * ?}"
+
+# 国密密钥配置（开发环境演示密钥，仅用于本地联调；生产环境通过环境变量覆盖）
 sm:
   crypto:
-    public-key: ${SM_CRYPTO_PUBLIC_KEY:}
-    private-key: ${SM_CRYPTO_PRIVATE_KEY:}
-    sm4-key: ${SM_CRYPTO_SM4_KEY:}
-    sm4-iv: ${SM_CRYPTO_SM4_IV:}
+    public-key: ${SM_CRYPTO_PUBLIC_KEY:04298364ec840088475eae92a591e01284d1abefcda348b47eb324bb521bb03b0b2a5bc393f6b71dabb8f15c99a0050818b56b23f31743b93df9cf8948f15ddb54}
+    private-key: ${SM_CRYPTO_PRIVATE_KEY:3037723d47292171677ec8bd7dc9af696c7472bc5f251b2cec07e65fdef22e25}
+    sm4-key: ${SM_CRYPTO_SM4_KEY:0123456789abcdeffedcba9876543210}
+    sm4-iv: ${SM_CRYPTO_SM4_IV:fedcba98765432100123456789abcdef}
 
 # AI 插件配置
 plugin:

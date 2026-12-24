@@ -2,17 +2,22 @@ package com.emode.core.config;
 
 import com.emode.common.enums.converter.RequestIntEnumConverterFactory;
 import com.emode.common.enums.converter.RequestStringEnumConverterFactory;
+import com.emode.core.config.properties.CorsProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.http.CacheControl;
+import org.springframework.util.StringUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * @author zhl
@@ -35,27 +40,37 @@ public class WebMvcConfig implements WebMvcConfigurer {
     }
 
     /**
-     * 跨域配置
+     * 跨域配置：仅允许配置的白名单来源跨域，未配置时保持同源访问
      */
     @Bean
-    public CorsFilter corsFilter() {
+    public CorsFilter corsFilter(CorsProperties corsProperties) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowCredentials(true);
-        // 设置访问源地址
-        config.addAllowedOriginPattern("*");
-        // 设置访问源请求头
-        config.addAllowedHeader("*");
-        // 设置访问源请求方法
-        config.addAllowedMethod("*");
-        // 有效期 1800秒
-        config.setMaxAge(1800L);
-        // 添加映射路径，拦截一切请求
+        List<String> allowedOrigins = filterBlank(corsProperties.getAllowedOrigins());
+        if (allowedOrigins.isEmpty()) {
+            // 未配置跨域白名单时不放行任何跨域请求（同源请求不受影响）
+            config.setAllowCredentials(false);
+        } else {
+            config.setAllowedOriginPatterns(allowedOrigins);
+            config.setAllowedMethods(filterBlank(corsProperties.getAllowedMethods()));
+            config.setAllowedHeaders(filterBlank(corsProperties.getAllowedHeaders()));
+            config.setExposedHeaders(filterBlank(corsProperties.getExposedHeaders()));
+            config.setAllowCredentials(corsProperties.isAllowCredentials());
+            config.setMaxAge(corsProperties.getMaxAge());
+        }
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
-        // 返回新的CorsFilter
         return new CorsFilter(source);
     }
 
+    private List<String> filterBlank(List<String> values) {
+        if (values == null) {
+            return Collections.emptyList();
+        }
+        return values.stream()
+                .filter(StringUtils::hasText)
+                .map(String::trim)
+                .collect(Collectors.toList());
+    }
 
     @Override
     public void addFormatters(FormatterRegistry registry) {

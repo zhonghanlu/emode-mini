@@ -1,5 +1,5 @@
 import { AxiosPromise } from 'axios'
-import { ResponseBase } from '@/api/types.d'
+import { ResponseBase, YesOrNoEnum } from '@/api/types.d'
 
 /** 用户类型 */
 export enum UserTypeEnum {
@@ -41,6 +41,8 @@ export declare interface AuthLoginReq {
 export declare interface AuthLoginRes {
   /** token */
   token: string
+  /** 是否需要修改初始密码 */
+  passwordChangeRequired?: YesOrNoEnum
 }
 
 /** 登录方法 */
@@ -101,6 +103,8 @@ export declare interface UserDetail {
   roleList: string[]
   /** 菜单权限 */
   permissionList: string[]
+  /** 是否需要修改初始密码 */
+  passwordChangeRequired?: YesOrNoEnum
 }
 
 /** 用户基本信息出参 */

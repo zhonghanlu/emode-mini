@@ -139,6 +139,7 @@
             <code>admin</code>
             /
             <code>123456</code>
+            （首次登录需修改初始密码）
           </div>
         </div>
 
@@ -156,7 +157,11 @@ import { useRoute, useRouter } from 'vue-router'
 import Cookies from 'js-cookie'
 import { CheckOutlined } from '@ant-design/icons-vue'
 import logo from '@/assets/logo/logo.svg'
-import { COPYRIGHT } from '@/utils/constants'
+import {
+  COPYRIGHT,
+  FORCE_PASSWORD_PATH,
+  FORCE_PASSWORD_QUERY,
+} from '@/utils/constants'
 import { encrypt, decrypt } from '@/utils/jsencrypt'
 import useUserStore from '@/store/modules/user'
 import { getCaptchaImageApi } from '@/api/login/login'
@@ -250,6 +255,13 @@ const handleLogin = async () => {
       code: code.toLocaleLowerCase(),
       password: crypto(password),
     })
+    if (userStore.mustChangePassword) {
+      router.push({
+        path: FORCE_PASSWORD_PATH,
+        query: FORCE_PASSWORD_QUERY,
+      })
+      return
+    }
     const { query } = route
     const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
       if (cur !== 'redirect') {

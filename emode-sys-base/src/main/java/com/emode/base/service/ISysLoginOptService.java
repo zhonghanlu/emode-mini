@@ -5,6 +5,8 @@ import com.emode.base.model.dto.SysLoginOptDTO;
 import com.emode.base.model.dto.SysLoginOptInfoDTO;
 import com.emode.base.model.query.SysLoginOptQuery;
 
+import java.time.LocalDateTime;
+
 /**
  * ;(sys_login_opt)表服务接口
  *
@@ -22,5 +24,13 @@ public interface ISysLoginOptService {
      * 查分页
      */
     IPage<SysLoginOptInfoDTO> selectPage(SysLoginOptQuery query);
+
+    /**
+     * 删除指定时间之前的登录日志
+     *
+     * @param cutoff 截止时间
+     * @return 删除条数
+     */
+    int deleteBefore(LocalDateTime cutoff);
 
 }

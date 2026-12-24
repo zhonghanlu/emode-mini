@@ -113,6 +113,7 @@ CREATE TABLE `auth_user`  (
   `avatar_id` bigint NULL DEFAULT NULL COMMENT '头像id',
   `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '手机号',
   `user_type` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '用户类型，pc mini manager',
+  `password_change_required` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT 'no' COMMENT '是否需要修改初始密码 yes是 no否',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `create_by` bigint NULL DEFAULT NULL COMMENT '创建人',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
@@ -124,7 +125,7 @@ CREATE TABLE `auth_user`  (
 -- ----------------------------
 -- Records of auth_user
 -- ----------------------------
-INSERT INTO `auth_user` VALUES (1, 'admin', '207cf410532f92a47dee245ce9b11ff71f578ebd763eb3bbea44ebd043d018fb', '超级管理员', 'male', NULL, NULL, 'manager', '2024-07-14 01:06:28', NULL, '2024-07-17 21:42:06', NULL, 1);
+INSERT INTO `auth_user` VALUES (1, 'admin', '207cf410532f92a47dee245ce9b11ff71f578ebd763eb3bbea44ebd043d018fb', '超级管理员', 'male', NULL, NULL, 'manager', 'yes', '2024-07-14 01:06:28', NULL, '2024-07-17 21:42:06', NULL, 1);
 
 -- ----------------------------
 -- Table structure for auth_user_role

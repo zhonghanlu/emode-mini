@@ -21,6 +21,7 @@ import com.emode.common.constant.ErrorCodeConstant;
 import com.emode.common.constant.LastSql;
 import com.emode.common.enums.number.Delete;
 import com.emode.common.enums.str.UserType;
+import com.emode.common.enums.str.YesOrNo;
 import com.emode.common.exception.service.EModeServiceException;
 import com.emode.common.utils.LoginUtils;
 import com.emode.common.utils.SmCryptoUtil;
@@ -64,6 +65,9 @@ public class AuthUserServiceImpl implements IAuthUserService {
             authUser.setId(IDGenerator.next());
         }
         authUser.setDelFlag(Delete.NO);
+        if (Objects.isNull(authUser.getPasswordChangeRequired())) {
+            authUser.setPasswordChangeRequired(YesOrNo.NO);
+        }
         int b = authUserMapper.insert(authUser);
         if (b <= 0) {
             throw new EModeServiceException(ErrorCodeConstant.DB_ERROR, "插入失败");
@@ -224,18 +228,24 @@ public class AuthUserServiceImpl implements IAuthUserService {
 
         // 校验旧密码是否正确
         String oldPassword = edit.getOldPassword();
-        if (!authUser.getPassword().equals(SmCryptoUtil.doHashValue(SmHutoolUtil.sm2DecryptStr(oldPassword)))) {
+        String oldRawPassword = SmHutoolUtil.sm2DecryptStr(oldPassword);
+        if (!authUser.getPassword().equals(SmCryptoUtil.doHashValue(oldRawPassword))) {
             throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "原密码错误");
         }
 
         // 校验新密码和确认密码是否一致
         String newPassword = edit.getNewPassword();
         String verifyPassword = edit.getVerifyPassword();
-        if (!SmHutoolUtil.sm2DecryptStr(newPassword).equals(SmHutoolUtil.sm2DecryptStr(verifyPassword))) {
+        String newRawPassword = SmHutoolUtil.sm2DecryptStr(newPassword);
+        if (!newRawPassword.equals(SmHutoolUtil.sm2DecryptStr(verifyPassword))) {
             throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "新密码两次不一致");
         }
+        if (newRawPassword.equals(oldRawPassword)) {
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "新密码不能与原密码相同");
+        }
 
-        authUser.setPassword(SmCryptoUtil.doHashValue(SmHutoolUtil.sm2DecryptStr(newPassword)));
+        authUser.setPassword(SmCryptoUtil.doHashValue(newRawPassword));
+        authUser.setPasswordChangeRequired(YesOrNo.NO);
 
         int b = authUserMapper.updateById(authUser);
 

@@ -2,6 +2,7 @@ package com.emode.auth.model.vo;
 
 import com.emode.common.enums.str.Gender;
 import com.emode.common.enums.str.UserType;
+import com.emode.common.enums.str.YesOrNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -64,5 +65,10 @@ public class AuthUserDetailVo {
      */
     @Schema(title = "菜单权限")
     private Set<String> permissionList;
+    /**
+     * 是否需要修改初始密码
+     */
+    @Schema(title = "是否需要修改初始密码")
+    private YesOrNo passwordChangeRequired;
 
 }

@@ -11,6 +11,7 @@ import com.emode.common.utils.AddressByIpUtil;
 import com.emode.common.utils.JsonUtils;
 import com.emode.common.utils.LoginUtils;
 import com.emode.common.utils.RequestIdUtils;
+import com.emode.common.utils.SensitiveDataMaskUtil;
 import com.emode.common.utils.http.ServletUtil;
 import com.emode.common.utils.webmvc.IDGenerator;
 import com.emode.common.utils.webmvc.Restful;
@@ -121,7 +122,9 @@ public class OptLogAspect implements Ordered {
         String requestMethod = optDTO.getOptMethod().getStringValue();
         if (HttpMethod.PUT.name().equals(requestMethod) || HttpMethod.POST.name().equals(requestMethod)) {
             String params = argsArrayToString(joinPoint.getArgs());
-            optDTO.setOptBody(StringUtils.substring(params, 0, 2000));
+            // 敏感字段脱敏后再截断入库，避免密码、手机号等进入操作日志
+            String desensitizedParams = SensitiveDataMaskUtil.desensitizeJson(params);
+            optDTO.setOptBody(StringUtils.substring(desensitizedParams, 0, 2000));
         } else {
             Map<?, ?> paramsMap = (Map<?, ?>) Objects.requireNonNull(ServletUtil.getRequest()).getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
             optDTO.setOptBody(StringUtils.substring(paramsMap.toString(), 0, 2000));

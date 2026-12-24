@@ -15,5 +15,7 @@ export declare interface UserState {
   roles: string[]
   /** 菜单权限 */
   permissions: string[]
+  /** 是否需要修改初始密码 */
+  mustChangePassword: boolean
   user?: UserDetail | undefined | null
 }

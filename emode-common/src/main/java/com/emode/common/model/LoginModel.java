@@ -1,5 +1,6 @@
 package com.emode.common.model;
 
+import com.emode.common.enums.str.YesOrNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
@@ -15,5 +16,8 @@ public class LoginModel {
 
     @Schema(title = "token")
     private String token;
+
+    @Schema(title = "是否需要修改初始密码")
+    private YesOrNo passwordChangeRequired;
 
 }

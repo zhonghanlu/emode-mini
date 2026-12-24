@@ -12,6 +12,9 @@ public final class LoginConstant {
     // 账户或者密码错误
     public static final String ACCOUNT_PASSWORD_ERROR = "ACCOUNT_PASSWORD_ERROR";
 
+    // 登录失败次数过多被锁定
+    public static final String ACCOUNT_LOCKED = "ACCOUNT_LOCKED";
+
     // 登录成功
     public static final String LOGIN_SUCCESS = "LOGIN_SUCCESS";
 

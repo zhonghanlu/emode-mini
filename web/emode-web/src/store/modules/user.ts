@@ -4,6 +4,7 @@ import { isHttp, isEmpty } from '@/utils/validate'
 import defAva from '@/assets/images/profile.jpg'
 import { loginApi, logoutApi, getUserDetailBaseApi } from '@/api/login/login'
 import { AuthLoginReq, DeviceByEnum, UserTypeEnum } from '@/api/login/login.d'
+import { YesOrNoEnum } from '@/api/types.d'
 import { UserState } from './user.d'
 import { filePrefix } from '@/utils/file'
 
@@ -17,6 +18,7 @@ const useUserStore = defineStore('user', {
       avatar: '',
       roles: [],
       permissions: [],
+      mustChangePassword: false,
       user: null,
     }
 
@@ -29,17 +31,26 @@ const useUserStore = defineStore('user', {
       params.userType = UserTypeEnum.MANAGER
       params.deviceBy = DeviceByEnum.PC
       const { data } = await loginApi(params)
-      const { token } = data.data
+      const { token, passwordChangeRequired } = data.data
       setToken(token)
       this.token = token
+      this.mustChangePassword = passwordChangeRequired === YesOrNoEnum.YES
     },
     // 获取用户信息
     async getInfo() {
       const { data } = await getUserDetailBaseApi()
       const { data: user } = data
-      const { id, username, nickname, avatarUrl, roleList, permissionList } =
-        user
+      const {
+        id,
+        username,
+        nickname,
+        avatarUrl,
+        roleList,
+        permissionList,
+        passwordChangeRequired,
+      } = user
       this.user = user
+      this.mustChangePassword = passwordChangeRequired === YesOrNoEnum.YES
       let avatar = avatarUrl || ''
       if (!isHttp(avatar)) {
         avatar = isEmpty(avatar) ? defAva : filePrefix + avatar
@@ -66,6 +77,7 @@ const useUserStore = defineStore('user', {
       this.token = ''
       this.roles = []
       this.permissions = []
+      this.mustChangePassword = false
       removeToken()
     },
   },

@@ -39,6 +39,7 @@ import com.emode.common.utils.TreeUtils;
 import com.emode.common.utils.http.ServletUtil;
 import com.emode.common.utils.redis.RedisUtils;
 import com.emode.core.config.properties.CaptchaProperties;
+import com.emode.core.config.properties.LoginSecurityProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -47,7 +48,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -70,6 +73,8 @@ public class SysUserBiz {
 
     private final IAuthRoleService authRoleService;
 
+    private final LoginSecurityProperties loginSecurityProperties;
+
     /**
      * 新增用户
      */
@@ -80,6 +85,8 @@ public class SysUserBiz {
         String password = SmHutoolUtil.sm2DecryptStr(authUserDTO.getPassword());
         // 对密码进行解密做 hash
         authUserDTO.setPassword(SmCryptoUtil.doHashValue(password));
+        // 管理员创建的用户首次登录需强制修改初始密码
+        authUserDTO.setPasswordChangeRequired(YesOrNo.YES);
         authUserService.insert(authUserDTO);
     }
 
@@ -160,6 +167,13 @@ public class SysUserBiz {
             throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "登录端类型不能为空");
         }
 
+        String accountKey = buildLoginAccountKey(request.getUserType(), request.getUsername());
+        String failKey = RedisConstant.LOGIN_FAIL_KEY + accountKey;
+        String lockKey = RedisConstant.LOGIN_LOCK_KEY + accountKey;
+
+        // 校验账号是否因连续登录失败被锁定
+        checkAccountLocked(request.getUsername(), lockKey);
+
         // 校验验证码
         if (captchaProperties.isEnabled()) {
             if (Objects.isNull(request.getUuid()) || StringUtils.isBlank(request.getCode())) {
@@ -172,26 +186,28 @@ public class SysUserBiz {
         AuthUserDTO authUserDTO = authUserService.getUserByUsernameAndUserType(request.getUsername(), request.getUserType());
 
         if (Objects.isNull(authUserDTO)) {
-            throw new EModeServiceException(ErrorCodeConstant.PARAM_ERROR, "当前登录用户不存在本系统，请先前往注册");
+            throw handleLoginFailure(request.getUsername(), failKey, lockKey);
         }
 
         // 校验账户密码  sm2解密之后再进行hash，一致则为相同
         if (ObjectUtils.notEqual(SmCryptoUtil.doHashValue(SmHutoolUtil.sm2DecryptStr(request.getPassword())), authUserDTO.getPassword())) {
-            SysLoginOptDTO dto = SysLoginOptDTO.builder().username(authUserDTO.getUsername())
-                    .request(ServletUtil.getRequest())
-                    .optType(LoginOptType.LOGIN)
-                    .status(YesOrNo.NO)
-                    .optMsg(LoginConstant.ACCOUNT_PASSWORD_ERROR)
-                    .build();
-            asyncLoginOptService.addLoginOptInfo(dto);
-            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "密码错误");
+            throw handleLoginFailure(authUserDTO.getUsername(), failKey, lockKey);
         }
+
+        // 登录成功后清理失败计数与锁定标记
+        RedisUtils.deleteObject(failKey);
+        RedisUtils.deleteObject(lockKey);
+
+        // 首次登录需强制修改初始密码
+        YesOrNo passwordChangeRequired = Objects.isNull(authUserDTO.getPasswordChangeRequired())
+                ? YesOrNo.NO : authUserDTO.getPasswordChangeRequired();
 
         // 执行登录逻辑（多端 token：userType 区分 pc / manager / mini）
         LoginUser loginUser = new LoginUser();
         loginUser.setUserId(authUserDTO.getId());
         loginUser.setUsername(authUserDTO.getUsername());
         loginUser.setUserType(request.getUserType());
+        loginUser.setPasswordChangeRequired(passwordChangeRequired);
         loginUser.setMenuPermission(authUserService.getUserPermissionByIdForSet(authUserDTO.getId()));
         loginUser.setRolePermission(authUserService.getUserRoleByIdForSet(authUserDTO.getId()));
         LoginUtils.loginByDevice(loginUser, request.getUserType(), request.getDeviceBy());
@@ -212,7 +228,64 @@ public class SysUserBiz {
         asyncLoginOptService.addLoginOptInfo(dto);
 
         // 封装数据返回
-        return LoginModel.builder().token(StpUtil.getTokenValue()).build();
+        return LoginModel.builder()
+                .token(StpUtil.getTokenValue())
+                .passwordChangeRequired(passwordChangeRequired)
+                .build();
+    }
+
+    /**
+     * 构建登录失败计数与锁定使用的账号标识
+     */
+    private String buildLoginAccountKey(UserType userType, String username) {
+        return userType.getStringValue()
+                + RedisConstant.PLACEHOLDER
+                + username.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * 校验账号是否处于登录失败锁定状态
+     */
+    private void checkAccountLocked(String username, String lockKey) {
+        long lockTtl = RedisUtils.getTimeToLive(lockKey);
+        if (lockTtl > 0 || lockTtl == -1) {
+            long waitMinutes = lockTtl > 0
+                    ? Math.max(1L, (lockTtl + 59999L) / 60000L)
+                    : Math.max(1, loginSecurityProperties.getLockMinutes());
+            recordLoginOpt(username, LoginConstant.ACCOUNT_LOCKED);
+            throw new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR,
+                    "登录失败次数过多，请" + waitMinutes + "分钟后再试");
+        }
+    }
+
+    /**
+     * 处理登录失败：累计失败次数，达到阈值后锁定账号
+     */
+    private EModeServiceException handleLoginFailure(String username, String failKey, String lockKey) {
+        int maxFailCount = Math.max(1, loginSecurityProperties.getMaxFailCount());
+        int lockMinutes = Math.max(1, loginSecurityProperties.getLockMinutes());
+        Integer cacheFailCount = RedisUtils.getCacheObject(failKey);
+        int failCount = (Objects.isNull(cacheFailCount) ? 0 : cacheFailCount) + 1;
+        RedisUtils.setCacheObject(failKey, failCount, Duration.ofMinutes(lockMinutes));
+        if (failCount >= maxFailCount) {
+            RedisUtils.setCacheObject(lockKey, "1", Duration.ofMinutes(lockMinutes));
+            RedisUtils.deleteObject(failKey);
+            recordLoginOpt(username, LoginConstant.ACCOUNT_LOCKED);
+            return new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR,
+                    "登录失败次数过多，请" + lockMinutes + "分钟后再试");
+        }
+        recordLoginOpt(username, LoginConstant.ACCOUNT_PASSWORD_ERROR);
+        return new EModeServiceException(ErrorCodeConstant.BUSINESS_ERROR, "用户名或密码错误");
+    }
+
+    private void recordLoginOpt(String username, String optMsg) {
+        SysLoginOptDTO dto = SysLoginOptDTO.builder().username(username)
+                .request(ServletUtil.getRequest())
+                .optType(LoginOptType.LOGIN)
+                .status(YesOrNo.NO)
+                .optMsg(optMsg)
+                .build();
+        asyncLoginOptService.addLoginOptInfo(dto);
     }
 
     /**
@@ -247,6 +320,8 @@ public class SysUserBiz {
         AuthUserDetailVo authUserDetailVo = AuthUserStructMapper.INSTANCE.dtoDetail2Vo(authUserDetailDTO);
         authUserDetailVo.setPermissionList(loginUser.getMenuPermission());
         authUserDetailVo.setRoleList(loginUser.getRolePermission());
+        authUserDetailVo.setPasswordChangeRequired(Objects.isNull(loginUser.getPasswordChangeRequired())
+                ? YesOrNo.NO : loginUser.getPasswordChangeRequired());
         return authUserDetailVo;
     }
 
@@ -285,6 +360,8 @@ public class SysUserBiz {
         String password = SmHutoolUtil.sm2DecryptStr(authUserDTO.getPassword());
         // 对密码进行解密做 hash
         authUserDTO.setPassword(SmCryptoUtil.doHashValue(password));
+        // 注册用户自行设置密码，无需强制改密
+        authUserDTO.setPasswordChangeRequired(YesOrNo.NO);
         authUserService.insert(authUserDTO);
     }
 
@@ -307,6 +384,14 @@ public class SysUserBiz {
      * 修改密码
      */
     public void updatePassword(AuthUserPasswordEdit edit) {
+        // 仅允许修改当前登录用户自己的密码，忽略前端传入的 id
+        edit.setId(LoginUtils.getUserId());
         authUserService.updatePassword(edit);
+        // 改密成功后同步清理会话中的强制改密标记
+        LoginUser loginUser = LoginUtils.getLoginUser();
+        if (Objects.nonNull(loginUser) && YesOrNo.YES.equals(loginUser.getPasswordChangeRequired())) {
+            loginUser.setPasswordChangeRequired(YesOrNo.NO);
+            LoginUtils.setLoginUser(loginUser);
+        }
     }
 }
