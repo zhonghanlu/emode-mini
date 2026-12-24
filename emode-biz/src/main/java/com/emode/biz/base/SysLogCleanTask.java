@@ -5,7 +5,6 @@ import com.emode.base.service.ISysUserOptService;
 import com.emode.core.config.properties.LogCleanProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -27,26 +26,27 @@ public class SysLogCleanTask {
     private final LogCleanProperties logCleanProperties;
 
     /**
-     * 按 log-clean.cron 定时清理超过保留天数的日志
+     * 清理超过保留天数的登录日志与操作日志
+     *
+     * @return 清理结果摘要
      */
-    @Scheduled(cron = "${log-clean.cron:0 30 3 * * ?}")
-    public void cleanExpiredLogs() {
+    public String cleanExpiredLogs() {
         if (!logCleanProperties.isEnabled()) {
-            return;
+            log.info("过期日志清理已跳过：log-clean.enabled=false");
+            return "过期日志清理已跳过：log-clean.enabled=false";
         }
         int retentionDays = logCleanProperties.getRetentionDays();
         if (retentionDays <= 0) {
-            log.warn("过期日志清理已跳过：log-clean.retention-days 必须大于 0，当前值：{}", retentionDays);
-            return;
+            String message = "过期日志清理已跳过：log-clean.retention-days 必须大于 0，当前值：" + retentionDays;
+            log.warn(message);
+            return message;
         }
         LocalDateTime cutoff = LocalDateTime.now().minusDays(retentionDays);
-        try {
-            int loginDeleted = sysLoginOptService.deleteBefore(cutoff);
-            int optDeleted = sysUserOptService.deleteBefore(cutoff);
-            log.info("过期日志清理完成，保留天数：{}，截止时间：{}，登录日志删除：{} 条，操作日志删除：{} 条",
-                    retentionDays, cutoff, loginDeleted, optDeleted);
-        } catch (Exception e) {
-            log.error("过期日志清理失败：{}", e.getMessage(), e);
-        }
+        int loginDeleted = sysLoginOptService.deleteBefore(cutoff);
+        int optDeleted = sysUserOptService.deleteBefore(cutoff);
+        String message = String.format("过期日志清理完成，保留天数：%d，截止时间：%s，登录日志删除：%d 条，操作日志删除：%d 条",
+                retentionDays, cutoff, loginDeleted, optDeleted);
+        log.info(message);
+        return message;
     }
 }

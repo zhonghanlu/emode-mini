@@ -31,7 +31,7 @@ public class SensitiveDataMaskUtil {
     static {
         register(DesensitizationTypeEnum.PASSWORD,
                 "password", "passwd", "pwd", "oldPassword", "newPassword", "verifyPassword", "confirmPassword",
-                "secret", "secretKey", "accessKey", "apiKey", "privateKey", "token", "authorization",
+                "secret", "secretKey", "accessKey", "apiKey", "privateKey", "token", "tokenId", "authorization",
                 "sm4Key", "sm4Iv");
         register(DesensitizationTypeEnum.MOBILE_PHONE, "phone", "phoneNumber", "mobile", "telephone");
         register(DesensitizationTypeEnum.EMAIL, "email", "mail");

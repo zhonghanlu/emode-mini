@@ -15,7 +15,7 @@ export declare interface UserState {
   roles: string[]
   /** 菜单权限 */
   permissions: string[]
-  /** 是否需要修改初始密码 */
+  /** 是否仍在使用初始密码（仅用于提示修改密码，不强制拦截） */
   mustChangePassword: boolean
   user?: UserDetail | undefined | null
 }

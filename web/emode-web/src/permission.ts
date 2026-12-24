@@ -9,7 +9,6 @@ import 'nprogress/nprogress.css'
 import { getToken } from '@/utils/auth'
 import { isRelogin } from '@/utils/request'
 import { isPathMatch } from '@/utils/validate'
-import { FORCE_PASSWORD_PATH, FORCE_PASSWORD_QUERY } from '@/utils/constants'
 import useSettingsStore from '@/store/modules/settings'
 import usePermissionStore from '@/store/modules/permissionNew'
 import useUserStore from '@/store/modules/user'
@@ -25,22 +24,6 @@ const whiteList = ['/login', '/register', '/stu/homework/performance']
 
 const isWhiteList = (path) =>
   whiteList.some((pattern) => isPathMatch(pattern, path))
-
-const redirectToForcePassword = (
-  to: RouteLocationNormalized,
-  next: NavigationGuardNext
-) => {
-  if (to.path === FORCE_PASSWORD_PATH) {
-    next()
-  } else {
-    next({
-      path: FORCE_PASSWORD_PATH,
-      query: FORCE_PASSWORD_QUERY,
-      replace: true,
-    })
-  }
-  NProgress.done()
-}
 
 const getDefaultRoute = (routes: any) => {
   const menus = usePermissionStore().flattenMenus
@@ -90,11 +73,6 @@ router.beforeEach(
         useSettingsStore().setTitle(to.meta.title)
       }
 
-      if (useUserStore().mustChangePassword) {
-        redirectToForcePassword(to, next)
-        return
-      }
-
       // has token
       if (to.path === '/login') {
         const toRoute = getDefaultRoute(router.getRoutes())
@@ -107,10 +85,6 @@ router.beforeEach(
         try {
           await useUserStore().getInfo()
           isRelogin.show = false
-          if (useUserStore().mustChangePassword) {
-            redirectToForcePassword(to, next)
-            return
-          }
           const accessRoutes = await usePermissionStore().generateRoutes()
           accessRoutes.forEach((route) => {
             router.addRoute(route) // 动态添加可访问路由表

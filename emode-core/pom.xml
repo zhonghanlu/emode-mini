@@ -35,6 +35,12 @@
             <artifactId>emode-common</artifactId>
         </dependency>
 
+        <!-- 分布式定时任务执行器 -->
+        <dependency>
+            <groupId>com.xuxueli</groupId>
+            <artifactId>xxl-job-core</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

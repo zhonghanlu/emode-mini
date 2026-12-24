@@ -5,6 +5,8 @@ import com.emode.base.service.ISysUserOptService;
 import com.emode.common.event.OptLogEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +17,11 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class SysUserOptEventListener {
+
+    /**
+     * 审计日志独立 logger（logback 输出到 audit.log）
+     */
+    private static final Logger AUDIT_LOG = LoggerFactory.getLogger("com.emode.audit");
 
     private final ISysUserOptService sysUserOptService;
 
@@ -34,6 +41,10 @@ public class SysUserOptEventListener {
             dto.setOptStatus(event.getOptStatus());
             dto.setOptTime(event.getOptTime());
             sysUserOptService.insertSysUserOpt(dto);
+
+            AUDIT_LOG.info("操作审计 requestId={} username={} method={} url={} status={} ip={} msg={}",
+                    dto.getRequestId(), dto.getUsername(), dto.getOptMethod(), dto.getOptUrl(),
+                    dto.getOptStatus(), dto.getOptIp(), dto.getOptBody());
         } catch (Exception e) {
             log.error("操作日志事件处理失败:{}", e.getMessage());
         }

@@ -30,12 +30,12 @@
 | 文档 | 内容 |
 | --- | --- |
 | [数据库规范](wiki/数据库规范.md) | 库表字段规范、审计字段、逻辑删除、枚举存储、Flyway 迁移规范 |
-| [部署与运维](wiki/部署与运维.md) | 构建、启动、Docker 一键部署、CI、脚本、日志与生产注意事项 |
+| [部署与运维](wiki/部署与运维.md) | 构建、启动、Docker 一键部署、CI、脚本、监控指标、xxl-job、日志与生产注意事项 |
 | [开发日志](wiki/开发日志.md) | 项目历史迭代记录 |
 
 ## 框架特性
 
-- **后台基础能力**：用户、角色、权限（目录/菜单/按钮）、参数配置、文件管理、登录日志、操作日志、站内信、个人中心
+- **后台基础能力**：用户、角色、权限（目录/菜单/按钮）、参数配置、文件管理、登录日志、操作日志、站内信、个人中心、系统监控与在线用户强退
 - **RBAC 动态权限**：`@SaCheckPermission` + 前端动态菜单与按钮权限
 - **多端 Token**：`pc`、`manager`、`mini` 三端登录与独立续期策略
 - **统一响应与异常处理**：`Restful<T>`、业务异常、全局异常处理、参数校验
@@ -44,6 +44,7 @@
 - **代码生成器**：读取数据库表结构，生成符合项目分层的 CRUD 代码与前端页面
 - **CRUD 模板**：完整示例（领域层 + Biz + Controller + 前端页面），复制即可开发新业务
 - **数据库版本迁移**：Flyway 基线 + 增量脚本（`sql/migration/`），启动自动迁移，兼容已有库
+- **可观测性与运维**：Actuator + Micrometer/Prometheus 指标与健康探针、Logback 异步滚动日志、系统日志与审计日志分离、xxl-job 分布式定时任务、在线用户查看/强退
 - **质量保障**：JUnit 5 + Mockito 单元测试、GitHub Actions CI（后端 `./mvnw verify` + 前端 lint/build）
 - **容器化部署**：`deploy/` 统一管理 Docker 与脚本，`docker compose -f deploy/docker-compose.yml up` 一键启动 MySQL / Redis / MinIO / 后端 / 前端
 
@@ -55,7 +56,7 @@
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
-启动后访问前端 <http://localhost>、后端接口文档 <http://localhost:18099/doc.html>。默认管理员：`admin` / `123456`（首次登录后请立即修改）。详见 [部署与运维](wiki/部署与运维.md#docker-compose-一键启动)。
+启动后访问前端 <http://localhost>、后端接口文档 <http://localhost:18099/doc.html>。默认管理员：`admin` / `123456`（建议登录后及时修改初始密码）。详见 [部署与运维](wiki/部署与运维.md#docker-compose-一键启动)。
 
 ### 本地运行
 
@@ -73,7 +74,7 @@ npm install
 npm run dev
 ```
 
-默认管理员账号：`admin` / `123456`（首次登录后请立即修改）。接口文档：<http://127.0.0.1:18099/doc.html>
+默认管理员账号：`admin` / `123456`（建议登录后及时修改初始密码）。接口文档：<http://127.0.0.1:18099/doc.html>
 
 环境要求与详细配置见 [快速开始](wiki/快速开始.md) 与 [配置与环境变量](wiki/配置与环境变量.md)。
 
@@ -82,9 +83,9 @@ npm run dev
 ```
 emode-framework
 ├── emode-app                  # 启动与接口暴露层：Controller、配置、插件装配
-├── emode-biz                  # 顶层业务编排（Biz）：系统业务 + 示例业务
+├── emode-biz                  # 顶层业务编排（Biz）：系统业务 + 示例业务 + xxl-job 任务处理器
 ├── emode-example              # CRUD 模板示例领域层：Entity/Mapper/Service/DTO/VO/MapStruct
-├── emode-core                 # 核心配置与 AOP：Sa-Token、MyBatis-Plus、Jackson、全局异常、限流等
+├── emode-core                 # 核心配置与 AOP：Sa-Token、MyBatis-Plus、Jackson、全局异常、限流、xxl-job 执行器等
 ├── emode-common               # 通用工具、常量、枚举、统一响应、事件模型、国密工具
 ├── emode-sys-auth             # 认证授权领域服务：用户、角色、权限及关联表
 ├── emode-sys-base             # 系统基础领域服务：参数配置、登录/操作日志、站内信

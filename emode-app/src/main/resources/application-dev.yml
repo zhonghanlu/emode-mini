@@ -191,6 +191,11 @@ security:
     - /sys-auth/register
     # 放行的文件上传
     - /sys-file/upload-single-mf-business-out
+    # 监控端点（健康检查与 Prometheus 抓取）
+    - /actuator/health
+    - /actuator/health/**
+    - /actuator/info
+    - /actuator/prometheus
     # knife4j接口文档
     - /favicon.ico
     - /error
@@ -224,6 +229,12 @@ captcha:
   # 多少分钟过期 单位分钟
   expiration: 5
 
+# 监控配置
+management:
+  endpoint:
+    health:
+      show-details: always
+
 # 日志配置
 logging:
   level:
@@ -242,11 +253,10 @@ xss:
   urlPatterns:
     - /*
 
-# 登录日志/操作日志定时清理
+# 登录日志/操作日志清理（调度由 xxl-job-admin 配置，JobHandler：sysLogCleanJobHandler）
 log-clean:
   enabled: ${LOG_CLEAN_ENABLED:true}
   retention-days: ${LOG_CLEAN_RETENTION_DAYS:180}
-  cron: "${LOG_CLEAN_CRON:0 30 3 * * ?}"
 
 # 国密密钥配置（开发环境演示密钥，仅用于本地联调；生产环境通过环境变量覆盖）
 sm:

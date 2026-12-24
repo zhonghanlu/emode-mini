@@ -44,29 +44,22 @@
     </a-form-item>
     <a-form-item label=" " :colon="false">
       <a-button type="primary" @click="submit">保存</a-button>
-      <a-button v-if="!mustChangePassword" type="danger" @click="close">
-        关闭
-      </a-button>
+      <a-button type="danger" @click="close">关闭</a-button>
     </a-form-item>
   </a-form>
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, getCurrentInstance, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, getCurrentInstance } from 'vue'
 import { message } from 'ant-design-vue'
 import { updatePasswordApi } from '@/api/system/user/user'
 import useUserStore from '@/store/modules/user'
-import usePermissionStore from '@/store/modules/permissionNew'
 import { crypto } from '@/utils/sm2'
 
 const { proxy } = getCurrentInstance() as any
-const router = useRouter()
 const userStore = useUserStore()
 
 const pwdRef = ref()
-
-const mustChangePassword = computed(() => userStore.mustChangePassword)
 
 const userForm = reactive({
   oldPassword: '',
@@ -106,7 +99,6 @@ const submit = async () => {
     return
   }
   try {
-    const wasForced = userStore.mustChangePassword
     await updatePasswordApi({
       id: userStore.id as number,
       oldPassword: crypto(userForm.oldPassword),
@@ -118,10 +110,6 @@ const submit = async () => {
     userForm.newPassword = ''
     userForm.verifyPassword = ''
     await userStore.getInfo()
-    if (wasForced) {
-      await usePermissionStore().generateRoutes()
-      router.replace('/index')
-    }
   } catch (error: any) {
     console.log(error)
   }

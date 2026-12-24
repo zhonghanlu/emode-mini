@@ -44,7 +44,7 @@ public class LoginUser {
     private Set<String> rolePermission;
 
     /**
-     * 是否需要修改初始密码
+     * 是否仍在使用初始密码（仅用于登录后提示修改密码）
      */
     private YesOrNo passwordChangeRequired;
 

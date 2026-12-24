@@ -149,6 +149,12 @@ export const dynamicRoutes = [
         name: 'GenIndex',
         meta: { title: '代码生成', icon: 'CodeOutlined', affix: false },
       },
+      {
+        path: 'monitor/index',
+        component: () => import('@/views/system/monitor/index'),
+        name: 'MonitorIndex',
+        meta: { title: '系统监控', icon: 'MonitorOutlined', affix: false },
+      },
     ],
   },
   {

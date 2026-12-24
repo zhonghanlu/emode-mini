@@ -27,12 +27,6 @@ export const FOMR_ITEM_LABEL_COL_LARGE = { span: 3 }
 /** 表单单列的内容宽度 */
 export const FOMR_ITEM_WRAPPER_COL_LARGE = { span: 21 }
 
-/** 首次登录强制修改初始密码页面 */
-export const FORCE_PASSWORD_PATH = '/system/user/profile'
-
-/** 首次登录强制修改初始密码路由参数 */
-export const FORCE_PASSWORD_QUERY = { forcePwd: '1' }
-
 /** 权限标识（与后端 @SaCheckPermission / 权限菜单 permissions 保持一致） */
 export enum PermissionKeysEnum {
   /** 用户新增 */
@@ -77,6 +71,11 @@ export enum PermissionKeysEnum {
   SYSTEM_GEN_QUERY = 'system:gen:query',
   /** 代码生成下载 */
   SYSTEM_GEN_DOWNLOAD = 'system:gen:download',
+
+  /** 系统监控查询 */
+  SYSTEM_MONITOR_QUERY = 'system:monitor:query',
+  /** 在线用户强退 */
+  SYSTEM_MONITOR_KICKOUT = 'system:monitor:kickout',
 
   /** CRUD 模板示例 */
   EXAMPLE_DEMO_ADD = 'example:demo:add',

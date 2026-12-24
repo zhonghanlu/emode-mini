@@ -28,12 +28,12 @@ emode-framework 是一套基于 **Spring Boot 2.7 + MyBatis-Plus + Sa-Token + Re
 | 文档 | 内容 |
 | --- | --- |
 | [数据库规范](数据库规范.md) | 库表字段规范、审计字段、逻辑删除、枚举存储、初始化表清单 |
-| [部署与运维](部署与运维.md) | 构建、启动、脚本、日志与生产注意事项 |
+| [部署与运维](部署与运维.md) | 构建、启动、脚本、监控指标、xxl-job、日志与生产注意事项 |
 | [开发日志](开发日志.md) | 项目历史迭代记录 |
 
 ## 框架特性一览
 
-- 后台基础能力：用户、角色、权限（目录/菜单/按钮）、参数配置、文件管理、登录日志、操作日志、站内信、个人中心
+- 后台基础能力：用户、角色、权限（目录/菜单/按钮）、参数配置、文件管理、登录日志、操作日志、站内信、个人中心、系统监控与在线用户强退
 - RBAC 动态权限：`@SaCheckPermission` + 前端动态菜单/按钮权限
 - 多端 Token：`pc`、`manager`、`mini` 三端登录与续期
 - 统一响应 `Restful<T>`、全局异常处理、参数校验、国密 SM2/SM4
@@ -42,6 +42,7 @@ emode-framework 是一套基于 **Spring Boot 2.7 + MyBatis-Plus + Sa-Token + Re
 - 代码生成器：读取数据库表结构，生成符合当前项目分层的后端 CRUD 与前端页面
 - CRUD 模板示例：完整演示领域层 + Biz + Controller + 前端页面
 - 数据库迁移：Flyway 基线 + 增量脚本，启动自动执行，兼容已有库
+- 可观测性与运维：Actuator + Prometheus、异步滚动日志、审计日志分离、xxl-job 分布式定时任务
 - 质量与交付：单元测试、GitHub Actions CI、Maven Wrapper、Docker Compose 一键启动
 
 ## 技术栈

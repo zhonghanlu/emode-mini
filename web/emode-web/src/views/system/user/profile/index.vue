@@ -68,10 +68,10 @@
           </template>
           <a-alert
             v-if="userStore.mustChangePassword"
-            type="warning"
+            type="info"
             show-icon
-            message="首次登录请先修改初始密码"
-            description="修改成功前仅可访问当前页面，保存后自动进入系统首页。"
+            message="当前仍在使用初始密码"
+            description="为保障账号安全，建议前往「修改密码」页签修改初始密码。"
             style="margin-bottom: 16px"
           />
           <a-tabs v-model:activeKey="activeTab">
@@ -90,7 +90,6 @@
 
 <script lang="ts" setup name="Profile">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { UserDetail } from '@/api/login/login.d'
 import userAvatar from './userAvatar.vue'
@@ -109,11 +108,8 @@ enum TabType {
 
 type User = Partial<UserDetail> & { userTypeText?: string; sexText?: string }
 
-const route = useRoute()
 const userStore = useUserStore()
-const activeTab = ref(
-  route.query.forcePwd === '1' ? TabType.RESET_PWD : TabType.USER_INFO
-)
+const activeTab = ref(TabType.USER_INFO)
 
 const user = computed(() => {
   const currentUser = useUserStore().user

@@ -139,7 +139,7 @@
             <code>admin</code>
             /
             <code>123456</code>
-            （首次登录需修改初始密码）
+            （建议登录后及时修改初始密码）
           </div>
         </div>
 
@@ -157,17 +157,13 @@ import { useRoute, useRouter } from 'vue-router'
 import Cookies from 'js-cookie'
 import { CheckOutlined } from '@ant-design/icons-vue'
 import logo from '@/assets/logo/logo.svg'
-import {
-  COPYRIGHT,
-  FORCE_PASSWORD_PATH,
-  FORCE_PASSWORD_QUERY,
-} from '@/utils/constants'
+import { COPYRIGHT } from '@/utils/constants'
 import { encrypt, decrypt } from '@/utils/jsencrypt'
 import useUserStore from '@/store/modules/user'
 import { getCaptchaImageApi } from '@/api/login/login'
 import { crypto } from '@/utils/sm2'
 import usePermissionStore from '@/store/modules/permissionNew'
-import { messageError } from '@/utils/message'
+import { message, messageError } from '@/utils/message'
 import useTagsViewStore from '@/store/modules/tagsView'
 
 const coverPoints = [
@@ -256,11 +252,7 @@ const handleLogin = async () => {
       password: crypto(password),
     })
     if (userStore.mustChangePassword) {
-      router.push({
-        path: FORCE_PASSWORD_PATH,
-        query: FORCE_PASSWORD_QUERY,
-      })
-      return
+      message.info('当前仍在使用初始密码，建议前往个人中心修改初始密码')
     }
     const { query } = route
     const otherQueryParams = Object.keys(query).reduce((acc, cur) => {

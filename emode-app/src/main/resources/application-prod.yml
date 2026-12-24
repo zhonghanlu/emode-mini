@@ -111,6 +111,10 @@ security:
     - /sys-auth/login
     - /sys-auth/register
     - /sys-file/upload-single-mf-business-out
+    - /actuator/health
+    - /actuator/health/**
+    - /actuator/info
+    - /actuator/prometheus
     - /favicon.ico
     - /error
     - /doc.html
@@ -141,6 +145,16 @@ captcha:
   len: 4
   expiration: 5
 
+# 监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+
 logging:
   level:
     com.emode: info
@@ -154,11 +168,10 @@ xss:
   urlPatterns:
     - /*
 
-# 登录日志/操作日志定时清理
+# 登录日志/操作日志清理（调度由 xxl-job-admin 配置，JobHandler：sysLogCleanJobHandler）
 log-clean:
   enabled: ${LOG_CLEAN_ENABLED:true}
   retention-days: ${LOG_CLEAN_RETENTION_DAYS:180}
-  cron: "${LOG_CLEAN_CRON:0 30 3 * * ?}"
 
 # 国密密钥必须通过环境变量注入，生产启动时会校验非空且非演示密钥
 sm:

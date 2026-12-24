@@ -15,6 +15,8 @@ import com.emode.common.utils.webmvc.IDGenerator;
 import eu.bitwalker.useragentutils.UserAgent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +31,11 @@ import java.time.LocalDateTime;
 @Service
 @RequiredArgsConstructor
 public class SysLoginOptServiceImpl implements ISysLoginOptService {
+
+    /**
+     * 审计日志独立 logger（logback 输出到 audit.log）
+     */
+    private static final Logger AUDIT_LOG = LoggerFactory.getLogger("com.emode.audit");
 
     private final SysLoginOptMapper sysLoginOptMapper;
 
@@ -62,6 +69,9 @@ public class SysLoginOptServiceImpl implements ISysLoginOptService {
 
         try {
             sysLoginOptMapper.insert(sysLoginOpt);
+            AUDIT_LOG.info("登录审计 username={} optType={} status={} ip={} address={} msg={}",
+                    sysLoginOpt.getUsername(), sysLoginOpt.getOptType(), sysLoginOpt.getStatus(),
+                    sysLoginOpt.getOptIp(), sysLoginOpt.getOptAddress(), sysLoginOpt.getOptMsg());
         } catch (Exception e) {
             log.error("记录登录操作信息异常，username:{}", e.getMessage());
         }

@@ -59,7 +59,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * 登录业务测试：验证码校验、失败计数锁定与首次登录改密标记
+ * 登录业务测试：验证码校验、失败计数锁定与初始密码提示标记
  */
 @ExtendWith(MockitoExtension.class)
 class SysUserBizTest {
@@ -257,7 +257,7 @@ class SysUserBizTest {
     }
 
     @Test
-    @DisplayName("登录成功返回 token 与强制改密标记，并清理失败计数和验证码")
+    @DisplayName("登录成功返回 token 与初始密码提示标记，并清理失败计数和验证码")
     void loginShouldReturnTokenAndResetFailuresOnSuccess() {
         captchaProperties.setEnabled(true);
         AuthLoginRequest request = buildLoginRequest("admin", "cipher");
@@ -302,7 +302,7 @@ class SysUserBizTest {
     }
 
     @Test
-    @DisplayName("改密标记为空时默认为无需强制改密")
+    @DisplayName("改密标记为空时默认无需提示修改初始密码")
     void loginShouldDefaultPasswordChangeRequiredToNo() {
         AuthLoginRequest request = buildSuccessRequest(null);
 
@@ -321,7 +321,7 @@ class SysUserBizTest {
     }
 
     @Test
-    @DisplayName("修改密码成功后清理会话中的强制改密标记")
+    @DisplayName("修改密码成功后清理会话中的初始密码提示标记")
     void updatePasswordShouldClearPasswordChangeRequiredInSession() {
         LoginUser loginUser = new LoginUser();
         loginUser.setUserId(7L);
@@ -343,7 +343,7 @@ class SysUserBizTest {
     }
 
     @Test
-    @DisplayName("注册用户默认无需强制修改初始密码")
+    @DisplayName("注册用户默认无需提示修改初始密码")
     void registerShouldSetPasswordChangeRequiredNo() {
         AuthRegisterRequest request = new AuthRegisterRequest();
         request.setUsername("newUser");

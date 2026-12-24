@@ -17,7 +17,7 @@ public class LoginModel {
     @Schema(title = "token")
     private String token;
 
-    @Schema(title = "是否需要修改初始密码")
+    @Schema(title = "是否仍在使用初始密码（仅提示修改）")
     private YesOrNo passwordChangeRequired;
 
 }

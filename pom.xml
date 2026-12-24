@@ -63,6 +63,7 @@
         <dysmsapi.version>4.1.2</dysmsapi.version>
         <hutool.version>5.8.12</hutool.version>
         <freemarker.version>2.3.31</freemarker.version>
+        <xxl.job.version>2.3.0</xxl.job.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -392,6 +393,13 @@
                 <groupId>org.freemarker</groupId>
                 <artifactId>freemarker</artifactId>
                 <version>${freemarker.version}</version>
+            </dependency>
+
+            <!-- 分布式定时任务执行器 -->
+            <dependency>
+                <groupId>com.xuxueli</groupId>
+                <artifactId>xxl-job-core</artifactId>
+                <version>${xxl.job.version}</version>
             </dependency>
 
             <!-- 短信服务 -->

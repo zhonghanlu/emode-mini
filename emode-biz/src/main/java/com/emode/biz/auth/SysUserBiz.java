@@ -85,7 +85,7 @@ public class SysUserBiz {
         String password = SmHutoolUtil.sm2DecryptStr(authUserDTO.getPassword());
         // 对密码进行解密做 hash
         authUserDTO.setPassword(SmCryptoUtil.doHashValue(password));
-        // 管理员创建的用户首次登录需强制修改初始密码
+        // 管理员创建的用户标记为仍使用初始密码，登录后仅做修改提示
         authUserDTO.setPasswordChangeRequired(YesOrNo.YES);
         authUserService.insert(authUserDTO);
     }
@@ -198,7 +198,7 @@ public class SysUserBiz {
         RedisUtils.deleteObject(failKey);
         RedisUtils.deleteObject(lockKey);
 
-        // 首次登录需强制修改初始密码
+        // 是否提示修改初始密码（仅提示，不阻断登录）
         YesOrNo passwordChangeRequired = Objects.isNull(authUserDTO.getPasswordChangeRequired())
                 ? YesOrNo.NO : authUserDTO.getPasswordChangeRequired();
 
@@ -360,7 +360,7 @@ public class SysUserBiz {
         String password = SmHutoolUtil.sm2DecryptStr(authUserDTO.getPassword());
         // 对密码进行解密做 hash
         authUserDTO.setPassword(SmCryptoUtil.doHashValue(password));
-        // 注册用户自行设置密码，无需强制改密
+        // 注册用户自行设置密码，无需提示修改密码
         authUserDTO.setPasswordChangeRequired(YesOrNo.NO);
         authUserService.insert(authUserDTO);
     }
@@ -387,7 +387,7 @@ public class SysUserBiz {
         // 仅允许修改当前登录用户自己的密码，忽略前端传入的 id
         edit.setId(LoginUtils.getUserId());
         authUserService.updatePassword(edit);
-        // 改密成功后同步清理会话中的强制改密标记
+        // 改密成功后同步清理会话中的初始密码提示标记
         LoginUser loginUser = LoginUtils.getLoginUser();
         if (Objects.nonNull(loginUser) && YesOrNo.YES.equals(loginUser.getPasswordChangeRequired())) {
             loginUser.setPasswordChangeRequired(YesOrNo.NO);
