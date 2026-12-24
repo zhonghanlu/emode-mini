@@ -1,7 +1,0 @@
-[languages.java]
-jdk = "/Users/zhonghanlu/Library/Java/JavaVirtualMachines/corretto-1.8.0_442/Contents/Home"
-languageLevel = "8"
-[languages.java.maven]
-home = "/Users/zhonghanlu/dev/apache-maven-3.9.0"
-localRepository = "/Users/zhonghanlu/dev/mavenRepo"
-userSettings = "/Users/zhonghanlu/dev/apache-maven-3.9.0/conf/settings.xml"
