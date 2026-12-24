@@ -1,0 +1,128 @@
+name: emode-framework
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: emode-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-emode123456}
+      MYSQL_DATABASE: ${DB_NAME:-emode_framework}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: emode-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    container_name: emode-minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    command: server /data --console-address ":9001"
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+
+  # 等待 MinIO 就绪并初始化默认桶与公有读策略，保证上传后可访问
+  minio-init:
+    image: minio/mc:latest
+    container_name: emode-minio-init
+    depends_on:
+      - minio
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until /usr/bin/mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do
+          sleep 1
+        done
+        /usr/bin/mc mb --ignore-existing local/"$$MINIO_BUCKET"
+        /usr/bin/mc mb --ignore-existing local/"$$MINIO_STATIC_BUCKET"
+        /usr/bin/mc anonymous set public local/"$$MINIO_BUCKET"
+        /usr/bin/mc anonymous set public local/"$$MINIO_STATIC_BUCKET"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-e-mode-bucket}
+      MINIO_STATIC_BUCKET: ${MINIO_STATIC_BUCKET:-e-mode-app-static}
+    restart: "no"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/docker/backend.Dockerfile
+    image: emode-framework-backend:latest
+    container_name: emode-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      TZ: Asia/Shanghai
+      # 本地一键启动默认 dev；生产请切换 prod 并注入 SA_TOKEN_JWT_SECRET、SM_CRYPTO_* 等密钥
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-emode_framework}
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-emode123456}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_BUCKET: ${MINIO_BUCKET:-e-mode-bucket}
+      MINIO_STATIC_BUCKET: ${MINIO_STATIC_BUCKET:-e-mode-app-static}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://127.0.0.1}
+      FLYWAY_ENABLED: "true"
+    ports:
+      - "${BACKEND_PORT:-18099}:18099"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/docker/frontend.Dockerfile
+      args:
+        VITE_APP_FILE_PREFIX: ${VITE_APP_FILE_PREFIX:-http://localhost:9000/e-mode-bucket/}
+    image: emode-framework-web:latest
+    container_name: emode-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-80}:80"
+
+volumes:
+  mysql-data:
+  redis-data:
+  minio-data:

@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "eslint:create": "eslint --init",
     "prettier": "prettier --config .prettierrc.cjs \"src/**/*.{js,ts,vue,tsx,jsx}\"",
+    "prettier:check": "prettier --config .prettierrc.cjs \"src/**/*.{js,ts,vue,tsx,jsx}\" --check",
     "prettier:write": "prettier --config .prettierrc.cjs \"src/**/*.{js,ts,vue,tsx,jsx}\" --write",
     "prepare": "husky",
     "eslint": "eslint \"src/**/*.{js,ts,vue,tsx,jsx}\"",

@@ -4,7 +4,7 @@
 
 ## 数据库表
 
-`ex_demo_item` 定义在 `sql/初始化/emode_framework.sql`：
+`ex_demo_item` 定义在 `sql/migration/V1__baseline.sql`：
 
 - `id` bigint 主键
 - `name` 名称、`code` 编码（唯一校验）、`status` 状态、`sort` 排序、`remark` 备注
@@ -62,7 +62,7 @@ emode-example/src/main/java/com/emode/example/demo/
   - 编辑时调用详情接口回填
 - 接口封装：`web/emode-web/src/api/example/demoItem/demoItem.ts`、`demoItem.d.ts`
 - 动态路由：`web/emode-web/src/router/index.js` 中 `/example/demoItem/index`
-- 菜单与按钮权限种子：`sql/初始化/emode_framework.sql` 中 `id = 8 / 132 / 1100~1103`
+- 菜单与按钮权限种子：`sql/migration/V1__baseline.sql` 中 `id = 8 / 132 / 1100~1103`
 
 ## 复制为新业务的步骤
 

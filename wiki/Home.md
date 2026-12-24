@@ -41,6 +41,8 @@ emode-framework 是一套基于 **Spring Boot 2.7 + MyBatis-Plus + Sa-Token + Re
 - 插件化：微信 / 短信 / MinIO / AI / go-judge 独立 Maven 模块，按需引入
 - 代码生成器：读取数据库表结构，生成符合当前项目分层的后端 CRUD 与前端页面
 - CRUD 模板示例：完整演示领域层 + Biz + Controller + 前端页面
+- 数据库迁移：Flyway 基线 + 增量脚本，启动自动执行，兼容已有库
+- 质量与交付：单元测试、GitHub Actions CI、Maven Wrapper、Docker Compose 一键启动
 
 ## 技术栈
 
@@ -55,3 +57,6 @@ emode-framework 是一套基于 **Spring Boot 2.7 + MyBatis-Plus + Sa-Token + Re
 | 接口文档 | Knife4j（OpenAPI 3） |
 | 前端 | Vue 3.4、TypeScript 5、Vite 5、Pinia 2、vue-router 4、Ant Design Vue 4、axios、vue-request |
 | 运行环境 | JDK 8、MySQL 8、Redis 5+、Node.js 18+ |
+| 数据库迁移 | Flyway 8.5（`flyway-core` + `flyway-mysql`） |
+| 测试与 CI | JUnit 5、Mockito 4.5、AssertJ、GitHub Actions、Maven Wrapper 3.9.9 |
+| 部署 | Docker 多阶段构建、Docker Compose、Nginx |

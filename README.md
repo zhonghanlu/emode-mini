@@ -29,8 +29,8 @@
 
 | 文档 | 内容 |
 | --- | --- |
-| [数据库规范](wiki/数据库规范.md) | 库表字段规范、审计字段、逻辑删除、枚举存储、初始化表清单 |
-| [部署与运维](wiki/部署与运维.md) | 构建、启动、脚本、日志与生产注意事项 |
+| [数据库规范](wiki/数据库规范.md) | 库表字段规范、审计字段、逻辑删除、枚举存储、Flyway 迁移规范 |
+| [部署与运维](wiki/部署与运维.md) | 构建、启动、Docker 一键部署、CI、脚本、日志与生产注意事项 |
 | [开发日志](wiki/开发日志.md) | 项目历史迭代记录 |
 
 ## 框架特性
@@ -43,16 +43,28 @@
 - **插件化架构**：微信、短信、MinIO、AI、go-judge 独立 Maven 模块，按需引入
 - **代码生成器**：读取数据库表结构，生成符合项目分层的 CRUD 代码与前端页面
 - **CRUD 模板**：完整示例（领域层 + Biz + Controller + 前端页面），复制即可开发新业务
+- **数据库版本迁移**：Flyway 基线 + 增量脚本（`sql/migration/`），启动自动迁移，兼容已有库
+- **质量保障**：JUnit 5 + Mockito 单元测试、GitHub Actions CI（后端 `./mvnw verify` + 前端 lint/build）
+- **容器化部署**：`deploy/` 统一管理 Docker 与脚本，`docker compose -f deploy/docker-compose.yml up` 一键启动 MySQL / Redis / MinIO / 后端 / 前端
 
 ## 快速开始
 
+### 一键启动（Docker Compose）
+
 ```bash
-# 1. 初始化数据库
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+启动后访问前端 <http://localhost>、后端接口文档 <http://localhost:18099/doc.html>。默认管理员：`admin` / `123456`（首次登录后请立即修改）。详见 [部署与运维](wiki/部署与运维.md#docker-compose-一键启动)。
+
+### 本地运行
+
+```bash
+# 1. 创建数据库（启动时 Flyway 自动执行 sql/migration 下的迁移脚本）
 mysql -uroot -p -e "CREATE DATABASE emode_framework DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
-mysql -uroot -p emode_framework < sql/初始化/emode_framework.sql
 
 # 2. 构建并启动后端（默认 dev 环境）
-mvn clean package -DskipTests
+./mvnw clean package -DskipTests
 java -jar emode-app/target/emode-app.jar
 
 # 3. 启动前端
@@ -83,7 +95,14 @@ emode-framework
 ├── emode-plugin-minio         # MinIO 对象存储插件
 ├── emode-plugin-ai            # DeepSeek 流式对话插件 + IP 黑名单
 ├── emode-plugin-judge         # go-judge 判题服务客户端插件
-├── sql/初始化/emode_framework.sql  # 框架初始化 SQL
+├── sql/migration              # Flyway 数据库迁移脚本（V1__baseline.sql 基线 + V{n}__*.sql 增量）
+├── deploy                     # 发布与部署：docker-compose、Dockerfile、nginx.conf、启停/监控脚本
+│   ├── docker-compose.yml     # 完整环境编排：MySQL / Redis / MinIO / 后端 / 前端
+│   ├── docker/                # backend.Dockerfile、frontend.Dockerfile、nginx.conf
+│   └── scripts/               # deploy.sh、monitor.sh、linux_crontab.sh
+├── .dockerignore              # Docker 构建上下文忽略规则（构建上下文为仓库根目录）
+├── .github/workflows          # GitHub Actions CI（后端测试构建 + 前端 lint/构建）
+├── mvnw / mvnw.cmd            # Maven Wrapper（Maven 3.9.9）
 └── web/emode-web              # 管理后台前端
 ```
 

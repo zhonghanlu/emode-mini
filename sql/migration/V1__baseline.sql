@@ -1,5 +1,5 @@
 /*
- emode-framework 框架初始化脚本
+ emode-framework 数据库基线脚本（Flyway V1__baseline.sql）
  仅包含框架系统表（RBAC 鉴权、系统配置、文件、日志、站内信）与 CRUD 模板示例表
  MySQL 8.0+
  默认管理员：admin / 123456（请首次登录后立即修改）

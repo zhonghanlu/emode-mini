@@ -41,6 +41,5 @@ build/
 .idea/sonarlint/
 
 .idea
-.openidea
-
+.openidea/*
 logs/

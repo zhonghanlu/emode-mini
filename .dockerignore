@@ -1,0 +1,11 @@
+.git
+.gitignore
+.idea
+.openidea
+**/target
+web/emode-web/node_modules
+web/emode-web/dist
+web/emode-web/.idea
+logs
+*.log
+*.iml
