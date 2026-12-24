@@ -25,3 +25,5 @@ yarn.lock
 *.rar
 *.tar
 *.zip
+
+.openidea
